@@ -912,6 +912,11 @@
                     Hediyemi Buldum ✓
                   </button>
                 </div>
+
+                <div id="giftFoundMessageBox" class="hidden pt-4 mt-3 border-t border-[#581c87]/15 text-center">
+                  <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#c81d4e]">Hediyeni buldun ✓</p>
+                  <p id="giftFoundNote" class="font-serif-editorial italic text-base sm:text-lg font-semibold text-[#581c87] mt-2"></p>
+                </div>
               </div>
             </div>
 
@@ -1059,7 +1064,8 @@
           password: 'bagaj',
           clue: 'Arabanın arkasında, kapak açılınca ortaya çıkan yer.',
           hidingSpot:
-            'İlk gerçek sürprizin hazır. Arabanın bagajını açtığında seni bekliyor; güzelliğine eşlik etsin diye.',
+            'İlk gerçek sürprizin hazır. Arabanın bagajını açtığında seni bekliyor.',
+          foundNote: 'Güzelliğine eşlik etsin diye <3',
           title: 'İlk Gerçek Sürpriz',
           message:
             'Bugün senin için sakladığım ilk gerçek sürpriz seni bekliyor. Aşağıdaki şifreyi çözdüğünde nereye bakman gerektiğini hemen öğreneceksin.'
@@ -1106,7 +1112,8 @@
           clue: 'Zarfın içine konulup sevdiklerine gönderilen şey.',
           // TODO: 2. hediyenin gerçek saklandığı yeri yaz
           hidingSpot:
-            'İkinci sürprizin seni bekliyor; güzelliğine eşlik etsin diye.',
+            'İkinci sürprizin seni bekliyor.',
+          foundNote: 'Güzelliğine eşlik etsin diye <3',
           title: 'İkinci Gerçek Sürpriz',
           message:
             'Bugün senin için hazırladığım ikinci gerçek sürpriz zamanı. Şifreyi çöz ve nereye bakman gerektiğini öğren.'
@@ -1160,7 +1167,8 @@
           clue: 'Bu takvimdeki her günün üstünde açan lotus çiçeği.',
           // TODO: 3. hediyenin gerçek saklandığı yeri yaz
           hidingSpot:
-            'Üçüncü sürprizin seni bekliyor; güzelliğine eşlik etsin diye.',
+            'Üçüncü sürprizin seni bekliyor.',
+          foundNote: 'Güzelliğine eşlik etsin diye <3',
           title: 'Üçüncü Gerçek Sürpriz',
           message:
             'Ayın ortasına özel bir sürprizim var. Şifreyi gir ve nerede saklandığını öğren.'
@@ -1221,7 +1229,8 @@
           clue: 'Yüzük, kolye ve küpelerin ortak adı.',
           // TODO: 4. hediyenin gerçek saklandığı yeri yaz
           hidingSpot:
-            'Dördüncü sürprizin seni bekliyor; güzelliğine eşlik etsin diye.',
+            'Dördüncü sürprizin seni bekliyor.',
+          foundNote: 'Güzelliğine eşlik etsin diye <3',
           title: 'Dördüncü Gerçek Sürpriz',
           message:
             'Bugün tamamen senin için hazırladığım bir sürpriz var. Şifreyi çöz ve bul!'
@@ -1268,7 +1277,8 @@
           clue: 'En güzel fotoğrafların bir arada saklandığı hatıra defteri.',
           // TODO: 5. hediyenin gerçek saklandığı yeri yaz
           hidingSpot:
-            'Son sürprizin seni bekliyor; güzelliğine eşlik etsin diye.',
+            'Son sürprizin seni bekliyor.',
+          foundNote: 'Güzelliğine eşlik etsin diye <3',
           title: 'Son Gerçek Sürpriz',
           message:
             'Bu takvimin son fiziksel sürprizi bugün seni bekliyor. Şifreyi çöz ve nerede olduğunu öğren.'
@@ -1906,6 +1916,8 @@
         const passForm = document.getElementById('giftPasswordForm');
         const foundBtn = document.getElementById('markFoundBtn');
         const stampEl = document.getElementById('giftFoundStamp');
+        const foundBox = document.getElementById('giftFoundMessageBox');
+        const foundNoteEl = document.getElementById('giftFoundNote');
 
         if (isUnlocked) {
           spotEl.textContent = item.hidingSpot || '';
@@ -1924,6 +1936,10 @@
         }
 
         stampEl.classList.toggle('hidden', !isFound);
+        foundBox.classList.toggle('hidden', !(isUnlocked && isFound));
+        if (isUnlocked && isFound) {
+          foundNoteEl.textContent = item.foundNote || 'Güzelliğine eşlik etsin diye <3';
+        }
       }
 
       /* Notları güvenli kaydet: boş girdiyle mevcut notu kazara silmez */
