@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azra'nın Aralık Takvimi</title>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-canvas-start: #14091e;
+      --bg-canvas-end: #221033;
+      --bg-surface: #241136;
+      --bg-elevated: #2f1747;
+      --crimson: #c81d4e;
+      --crimson-dark: #9f1239;
+      --lilac: #d8b4fe;
+      --lilac-mid: #ba8af5;
+      --lilac-soft: #f5ecff;
+      --lilac-muted: #bda4d9;
+      --paper-bg: #fdf9f3;
+      --paper-ink: #241332;
+      --paper-heading: #581c87;
+      --border-subtle: rgba(216, 180, 254, 0.16);
+      --border-strong: rgba(216, 180, 254, 0.38);
+      --gold-soft: #e9c993;
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas-start);
+      color: var(--lilac-soft);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(155deg, var(--bg-canvas-start) 0%, #1b0c29 48%, var(--bg-canvas-end) 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Arka Plan Belirgin Spiral SVG Silüeti */
+    .spiral-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.56) 58%, transparent 88%);
+      mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.56) 58%, transparent 88%);
+    }
+
+    .spiral-svg-primary {
+      width: min(142vmax, 1540px);
+      height: min(142vmax, 1540px);
+      filter: drop-shadow(0 0 14px rgba(186, 138, 245, 0.34));
+      animation: spiral-drift 130s linear infinite;
+      transform-origin: center center;
+    }
+
+    .spiral-svg-secondary {
+      position: absolute;
+      width: min(98vmax, 1060px);
+      height: min(98vmax, 1060px);
+      filter: drop-shadow(0 0 12px rgba(200, 29, 78, 0.28));
+      animation: spiral-drift-reverse 175s linear infinite;
+      transform-origin: center center;
+    }
+
+    @keyframes spiral-drift {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.03); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes spiral-drift-reverse {
+      from { transform: rotate(360deg) scale(1.02); }
+      50% { transform: rotate(180deg) scale(0.98); }
+      to { transform: rotate(0deg) scale(1.02); }
+    }
+
+    /* Gün Kartları */
+    .day-card {
+      position: relative;
+      border-radius: 1.25rem;
+      background: linear-gradient(155deg, rgba(40, 19, 60, 0.88) 0%, rgba(23, 10, 36, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s var(--ease-editorial), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .day-card.is-unlocked:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+
+    .day-card.is-locked {
+      background: linear-gradient(155deg, rgba(26, 12, 40, 0.72) 0%, rgba(18, 8, 28, 0.84) 100%);
+    }
+
+    .day-card.is-finale {
+      border-color: rgba(233, 201, 147, 0.45);
+      background: linear-gradient(155deg, rgba(58, 20, 64, 0.92) 0%, rgba(28, 11, 41, 0.96) 100%);
+    }
+
+    @keyframes card-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: card-shake 0.42s ease;
+    }
+
+    /* Çembersiz Bağımsız Lila-Yeşil Lotus Butonları */
+    .lotus-standalone-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.34s var(--ease-editorial), filter 0.34s ease;
+    }
+
+    .lotus-standalone-btn .lotus-svg {
+      filter: drop-shadow(0 6px 15px rgba(216, 180, 254, 0.54)) drop-shadow(0 0 18px rgba(200, 29, 78, 0.42));
+      transition: transform 0.34s var(--ease-editorial), filter 0.34s ease;
+    }
+
+    .lotus-standalone-btn:hover .lotus-svg {
+      transform: scale(1.12) translateY(-3px);
+      filter: drop-shadow(0 8px 20px rgba(216, 180, 254, 0.7)) drop-shadow(0 0 24px rgba(200, 29, 78, 0.58));
+    }
+
+    .lotus-card-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    @keyframes lotus-pulse {
+      0%, 100% {
+        filter: drop-shadow(0 4px 10px rgba(216, 180, 254, 0.48)) drop-shadow(0 0 12px rgba(200, 29, 78, 0.32));
+      }
+      50% {
+        filter: drop-shadow(0 5px 14px rgba(216, 180, 254, 0.68)) drop-shadow(0 0 18px rgba(200, 29, 78, 0.52));
+      }
+    }
+
+    .lotus-state-unlocked .lotus-svg {
+      animation: lotus-pulse 3.2s ease-in-out infinite;
+      transition: transform 0.32s var(--ease-editorial), filter 0.32s ease;
+    }
+
+    .day-card.is-unlocked:hover .lotus-state-unlocked .lotus-svg {
+      transform: scale(1.12) translateY(-3px);
+      filter: drop-shadow(0 6px 16px rgba(216, 180, 254, 0.72)) drop-shadow(0 0 20px rgba(200, 29, 78, 0.55));
+    }
+
+    .lotus-state-locked .lotus-svg {
+      opacity: 0.62;
+      filter: saturate(0.82) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+      transition: transform 0.28s ease;
+    }
+
+    .lotus-lock-mini {
+      position: absolute;
+      right: -2px;
+      bottom: 0;
+      color: #f5ecff;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92));
+      pointer-events: none;
+    }
+
+    .lotus-state-opened .lotus-svg {
+      filter: drop-shadow(0 3px 10px rgba(216, 180, 254, 0.5));
+      transition: transform 0.32s var(--ease-editorial), filter 0.32s ease;
+    }
+
+    .day-card.is-unlocked:hover .lotus-state-opened .lotus-svg {
+      transform: scale(1.08) translateY(-2px);
+    }
+
+    .card-found-stamp {
+      border: 1.5px solid rgba(200, 29, 78, 0.85);
+      background: rgba(200, 29, 78, 0.26);
+      color: #ffe4e6;
+      transform: rotate(-4deg);
+      letter-spacing: 0.08em;
+    }
+
+    .wax-seal-breaking {
+      animation: seal-break 0.46s var(--ease-editorial) forwards;
+    }
+
+    @keyframes seal-break {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      35% { transform: scale(1.14) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(0.58) rotate(12deg); opacity: 0; }
+    }
+
+    /* MODAL ARKA PLAN: Güçlü Blur + Koyu Mor Karartma */
+    .modal-backdrop-blur {
+      background: rgba(14, 6, 24, 0.76);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+    }
+
+    /* NOT KAĞIDI: Yüksek Kontrastlı Sıcak Fildişi-Krem Mektup Kağıdı (#fdf9f3) */
+    .letter-paper {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fdf9f3 0%, #f9f3eb 100%);
+      color: var(--paper-ink);
+      border: 2px solid rgba(216, 180, 254, 0.82);
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+        0 0 48px rgba(186, 138, 245, 0.26);
+    }
+
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 100% 0%, rgba(216, 180, 254, 0.18), transparent 46%),
+        radial-gradient(circle at 0% 100%, rgba(200, 29, 78, 0.06), transparent 46%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(88, 28, 135, 0.018) 0px,
+          rgba(88, 28, 135, 0.018) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+      z-index: 0;
+    }
+
+    /* Üstte Mor -> Kırmızı Dekoratif Şerit */
+    .letter-paper-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #581c87 0%, #c81d4e 52%, #ba8af5 100%);
+      z-index: 2;
+    }
+
+    .letter-paper-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Saklı yer bulanıklık geçişi */
+    .spot-blurred {
+      filter: blur(8px);
+      user-select: none;
+      opacity: 0.52;
+      transition: filter 0.45s var(--ease-editorial), opacity 0.45s ease;
+    }
+
+    .spot-revealed {
+      filter: blur(0);
+      user-select: text;
+      opacity: 1;
+      transition: filter 0.45s var(--ease-editorial), opacity 0.45s ease;
+    }
+
+    /* BULUNDU mührü */
+    .found-stamp {
+      border: 2.5px solid var(--crimson);
+      color: var(--crimson);
+      transform: rotate(-7deg);
+      letter-spacing: 0.14em;
+      animation: stamp-pop 0.36s var(--ease-editorial);
+    }
+
+    @keyframes stamp-pop {
+      0% { transform: scale(1.65) rotate(-14deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+    }
+
+    /* Çizgili anı defteri */
+    .lined-textarea {
+      background-color: #ffffff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(88, 28, 135, 0.13) 31px,
+        rgba(88, 28, 135, 0.13) 32px
+      );
+      line-height: 32px;
+      padding: 4px 12px;
+      color: var(--paper-ink);
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-panel {
+      animation: modal-in 0.32s var(--ease-editorial);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-[#c81d4e] selection:text-[#fdf9f3]">
+
+  <!-- Arka Plan Belirgin Spiral Silüeti -->
+  <div class="spiral-bg-layer" aria-hidden="true">
+    <svg class="spiral-svg-primary" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M500 500 C500 470, 535 460, 555 485 C585 520, 560 580, 510 595 C435 618, 375 550, 382 475 C392 370, 495 315, 595 342 C720 375, 780 515, 735 635 C680 780, 505 845, 365 780 C195 700, 130 490, 215 325 C315 130, 565 65, 755 170 C925 265, 985 480, 910 665"
+        stroke="rgba(216, 180, 254, 0.28)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M500 500 C525 500, 538 528, 520 548 C492 578, 442 562, 430 522 C412 462, 462 405, 525 408 C610 412, 662 492, 642 575 C615 680, 495 735, 392 700 C262 655, 205 505, 255 375 C318 215, 505 150, 665 218 C845 295, 915 510, 835 695"
+        stroke="rgba(200, 29, 78, 0.24)"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+      <circle cx="500" cy="500" r="185" stroke="rgba(186, 138, 245, 0.16)" stroke-width="1.1" stroke-dasharray="4 10" />
+      <circle cx="500" cy="500" r="335" stroke="rgba(200, 29, 78, 0.15)" stroke-width="1.1" stroke-dasharray="2 12" />
+    </svg>
+
+    <svg class="spiral-svg-secondary" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M400 400 C380 390, 380 360, 405 352 C442 340, 475 378, 462 418 C445 472, 380 495, 330 468 C262 432, 245 342, 288 278 C342 198, 455 182, 532 238 C630 308, 648 448, 575 545 C488 660, 322 680, 208 592"
+        stroke="rgba(186, 138, 245, 0.25)"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+    </svg>
+  </div>
+
+  <!-- Konfeti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50" aria-hidden="true"></canvas>
+
+  <!-- Ana İçerik -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
+
+    <!-- Üst Başlık -->
+    <header class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 mb-5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#c81d4e]"></span>
+        <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#d8b4fe]">
+          AZRA İÇİN • HER SABAH 08:00
+        </span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#c81d4e]"></span>
+      </div>
+
+      <h1 class="font-serif-editorial text-4xl sm:text-6xl font-semibold tracking-tight text-[#fdf9f3] leading-[1.1] mb-4">
+        Azra'nın Aralık Takvimi
+      </h1>
+
+      <p class="text-sm sm:text-base text-[#bda4d9] leading-relaxed max-w-xl mx-auto mb-8">
+        Her sabah saat 08:00'de senin için mühürlenmiş yeni bir lotus açılır.
+        Bazı günler samimi bir not, bazı günler bize ait bir anı, bazı günler ise şifreli gerçek bir sürpriz.
+      </p>
+
+      <!-- Canlı 08:00 Geri Sayım ve İlerleme Paneli -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl mx-auto text-left">
+        <div class="rounded-2xl bg-[var(--bg-surface)]/95 border border-[var(--border-subtle)] px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-[#bda4d9] mb-1" id="countdownLabel">
+              Sonraki Zarfa Kalan (08:00)
+            </p>
+            <p class="text-lg sm:text-xl font-semibold text-[#fdf9f3] tabular-nums" id="countdownValue">
+              --:--:--
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#c81d4e]/20 border border-[#c81d4e]/45 flex items-center justify-center text-[#d8b4fe] shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--bg-surface)]/95 border border-[var(--border-subtle)] px-5 py-4 flex flex-col justify-center">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="uppercase tracking-[0.16em] text-[#bda4d9]">Açılan Zarf</span>
+            <span class="font-semibold text-[#f5ecff] tabular-nums" id="progressText">0 / 31</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#14091e] overflow-hidden border border-white/10">
+            <div
+              id="progressBar"
+              class="h-full rounded-full bg-gradient-to-r from-[#c81d4e] via-[#ba8af5] to-[#d8b4fe] transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 31 Günlük Responsive Takvim Izgarası -->
+    <main>
+      <div
+        id="calendarGrid"
+        class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5 sm:gap-4"
+      >
+        <!-- Gün kartları JavaScript ile oluşturulur -->
+      </div>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="mt-16 pt-8 border-t border-[var(--border-subtle)] text-center text-xs text-[#bda4d9]">
+      <p class="font-serif-editorial italic text-base text-[#d8b4fe]/90">
+        Her zarfta bir iz, her sabah 08:00'de biraz biz — Azra için.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Gün Detay Modalı (Güçlü Bulanıklık & Karartma) -->
+  <div
+    id="dayModal"
+    class="hidden fixed inset-0 z-40 modal-backdrop-blur flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-panel relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl">
+
+      <!-- Modal Üst Navigasyon -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <button
+            id="prevDayBtn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-[#241136]/90 border border-[var(--border-strong)] text-[#f5ecff] hover:bg-[#341a4f] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Önceki açık gün"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button
+            id="nextDayBtn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-[#241136]/90 border border-[var(--border-strong)] text-[#f5ecff] hover:bg-[#341a4f] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Sonraki açık gün"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <button
+          id="closeModalTopBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-[#241136]/90 border border-[var(--border-strong)] text-[#f5ecff] hover:bg-[#c81d4e] hover:border-[#c81d4e] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Pencereyi kapat"
+        >
+          <span class="text-base leading-none font-semibold">✕</span>
+        </button>
+      </div>
+
+      <!-- AŞAMA 1: Mühürlü Zarf Ekranı -->
+      <div
+        id="sealedView"
+        class="hidden rounded-3xl bg-gradient-to-b from-[#2b1442] to-[#1b0c2b] border-2 border-[var(--border-strong)] p-8 sm:p-12 text-center shadow-[0_30px_80px_rgba(0,0,0,0.7)]"
+      >
+        <p class="text-xs uppercase tracking-[0.22em] text-[#d8b4fe] mb-2" id="sealedDateLabel">1 ARALIK</p>
+        <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#fdf9f3] mb-3">
+          Bu Zarf Senin İçin Mühürlendi
+        </h2>
+        <p class="text-sm text-[#bda4d9] max-w-sm mx-auto mb-8">
+          İçinde ne olduğunu görmek için lotus çiçeğine dokun.
+        </p>
+
+        <button
+          id="breakSealBtn"
+          type="button"
+          class="lotus-standalone-btn mx-auto"
+          aria-label="Lotus Çiçeğine Dokun ve Zarfı Aç"
+        >
+          <svg class="lotus-svg w-36 h-28 sm:w-44 sm:h-32" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M46 69 Q60 73 74 69" stroke="#2d5727" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+            <path d="M45 58 C31 48 24 35 23 24 C34 26 44 35 51 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M75 58 C89 48 96 35 97 24 C86 26 76 35 69 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <span class="mt-2 text-xs uppercase tracking-[0.2em] text-[#f5ecff] font-semibold">Zarfı Aç</span>
+        </button>
+      </div>
+
+      <!-- AŞAMA 2: Açılmış Belirgin Mektup Kağıdı -->
+      <article id="letterView" class="hidden letter-paper rounded-3xl">
+        <div class="letter-paper-accent-bar" aria-hidden="true"></div>
+
+        <div class="letter-paper-inner p-6 sm:p-9">
+          <!-- Üst Meta & Kağıt İçi Kapatma (✕) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[#581c87]/15">
+            <div class="flex items-center gap-2.5">
+              <span class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#c81d4e] tabular-nums" id="modalDayNum">01</span>
+              <span class="text-xs uppercase tracking-[0.16em] text-[#581c87] font-semibold">Aralık</span>
+              <span id="modalCategoryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#581c87]/10 text-[#581c87]"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="closePaperBtn"
+                type="button"
+                class="w-8 h-8 rounded-full border border-[#581c87]/20 text-[#581c87] hover:bg-[#c81d4e] hover:text-white hover:border-[#c81d4e] flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Notu kapat"
+              >
+                <span class="text-sm leading-none font-bold">✕</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- OKUMA ALANI -->
+          <div id="readContentArea">
+            <h2 id="modalTitle" class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#581c87] leading-tight mb-4"></h2>
+
+            <p id="modalMessage" class="text-[15px] sm:text-base leading-[1.82] text-[#241332] whitespace-pre-line mb-6"></p>
+
+            <!-- ŞİFRELİ SAKLI HEDİYE BLOĞU ('hediye' için) -->
+            <div id="giftSection" class="hidden rounded-2xl border-2 border-[#c81d4e]/25 bg-white/95 p-5 mb-6 space-y-4 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c81d4e]">Şifreli Saklı Hediye</p>
+                  <p id="giftNameDisplay" class="font-serif-editorial text-xl sm:text-2xl font-bold text-[#581c87] mt-0.5"></p>
+                </div>
+
+                <!-- BULUNDU mührü -->
+                <div id="giftFoundStamp" class="hidden found-stamp px-2.5 py-1 rounded-md text-[11px] font-bold">
+                  BULUNDU ✓
+                </div>
+              </div>
+
+              <!-- Şifre İpucu -->
+              <div id="giftClueWrapper" class="rounded-xl bg-[#581c87]/[0.05] px-4 py-3 border border-[#581c87]/12">
+                <p class="text-[10px] uppercase tracking-[0.16em] text-[#581c87] font-bold mb-1">Şifre İpucu</p>
+                <p id="giftClueText" class="text-sm text-[#241332] italic"></p>
+              </div>
+
+              <!-- Şifre Giriş Kutusu -->
+              <form id="giftPasswordForm" class="space-y-2.5">
+                <label for="giftPasswordInput" class="block text-xs font-semibold text-[#581c87]">
+                  Hediyenin saklandığı yeri görmek için şifreyi gir:
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="giftPasswordInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Şifreyi buraya yaz..."
+                    class="flex-1 rounded-xl border border-[#581c87]/25 bg-[#fdf9f3] px-3.5 py-2.5 text-sm text-[#241332] focus:border-[#c81d4e] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-[#581c87] text-white text-xs sm:text-sm font-semibold hover:bg-[#6b21a8] transition-colors cursor-pointer shrink-0"
+                  >
+                    Kilidi Aç
+                  </button>
+                </div>
+                <p id="giftPasswordError" class="hidden text-xs font-medium text-[#c81d4e]"></p>
+              </form>
+
+              <!-- Hediyenin Saklandığı Yer / Not Kutusu -->
+              <div class="rounded-xl border border-dashed border-[#c81d4e]/40 bg-[#f9f3eb] p-4 text-center">
+                <p class="text-[10px] uppercase tracking-[0.18em] text-[#581c87] font-bold mb-2">
+                  Hediyenin Saklandığı Yer
+                </p>
+
+                <p id="giftSpotText" class="font-serif-editorial text-lg sm:text-xl font-semibold text-[#241332] leading-relaxed mb-3 spot-blurred"></p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    id="markFoundBtn"
+                    type="button"
+                    class="hidden px-4 py-2 rounded-xl bg-[#c81d4e] text-white text-xs font-semibold hover:bg-[#9f1239] transition-colors cursor-pointer"
+                  >
+                    Hediyemi Buldum ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ANI & SORU BLOĞU ('ani' için) -->
+            <div id="memorySection" class="hidden rounded-2xl bg-[#581c87]/[0.05] border border-[#581c87]/15 p-5 mb-6">
+              <label for="memoryTextarea" class="block text-xs uppercase tracking-[0.15em] text-[#581c87] font-bold mb-2">
+                Senin Cevabın / Notun
+              </label>
+              <textarea
+                id="memoryTextarea"
+                rows="4"
+                placeholder="İçinden geçenleri buraya yazabilirsin Azra..."
+                class="lined-textarea w-full rounded-xl border border-[#581c87]/20 text-sm focus:border-[#c81d4e] focus:outline-none resize-y"
+              ></textarea>
+              <div class="flex items-center justify-between mt-3">
+                <span id="memorySavedStatus" class="text-xs font-medium text-[#581c87]"></span>
+                <button
+                  id="saveMemoryBtn"
+                  type="button"
+                  class="px-4 py-2 rounded-xl bg-[#581c87] text-white text-xs font-semibold hover:bg-[#6b21a8] transition-colors cursor-pointer"
+                >
+                  Kaydet
+                </button>
+              </div>
+            </div>
+
+            <!-- Alt İmza & Küçük Lotus Detayı -->
+            <div class="pt-4 mt-2 border-t border-[#581c87]/15 flex items-center justify-between text-xs text-[#581c87]">
+              <span class="font-serif-editorial italic text-lg font-semibold text-[#c81d4e]">Sevgiyle,</span>
+              <span class="inline-flex items-center gap-2" aria-hidden="true">
+                <svg class="w-9 h-7" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
+                </svg>
+                <span class="font-semibold text-[#581c87]">Aralık 2026</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+  >
+    <div class="px-5 py-3 rounded-2xl bg-[#2b1442] border border-[#d8b4fe]/40 text-[#fdf9f3] text-xs sm:text-sm shadow-2xl flex items-center gap-2.5 max-w-[92vw]">
+      <span class="w-2 h-2 rounded-full bg-[#c81d4e] shrink-0"></span>
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         1. 31 GÜNLÜK TAM İÇERİK (2026 Aralık - Her Sabah 08:00 Türkiye Saati)
+         ========================================================================== */
+      const DAYS = [
+        {
+          day: 1,
+          type: 'mektup',
+          title: 'Hoş Geldin Sevgilim',
+          message:
+            "Hoş geldin sevgilim. advent calendar almadım ama onu webe taşıdım; her sabah saat 08:00'de senin için küçük bir zarf açılacak. Bazı günler sadece sana yazılmış birkaç satır, bazı günler ortak anılarımızdan bir soru, bazı günler ise şifresini çözdüğünde gerçek bir hediyeye ulaşacağın küçük ipuçları çıkacak. seni seviyorum"
+        },
+        {
+          day: 2,
+          type: 'hediye',
+          giftName: '💐 Gerçek Çiçek Buketi',
+          password: 'bagaj',
+          clue: 'Arabanın arkasında, kapak açılınca ortaya çıkan yer.',
+          hidingSpot:
+            'İlk gerçek sürprizin hazır. Arabanın bagajını açtığında seni bekleyen taze bir buket var; soğuk bir Aralık gününe biraz renk ve koku gelsin diye.',
+          title: 'İlk Gerçek Sürpriz',
+          message:
+            'Bugün senin için sakladığım ilk gerçek sürpriz seni bekliyor. Aşağıdaki şifreyi çözdüğünde nereye bakman gerektiğini hemen öğreneceksin.'
+        },
+        {
+          day: 3,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Bazen gün ne kadar yorucu geçerse geçsin, akşam seninle iki kelime konuşmak bütün ağırlığı alıyor. Bugün bunu özellikle hatırlamanı istedim.'
+        },
+        {
+          day: 4,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            'Birlikte geçirdiğimiz günlerden aklına ilk gelen, düşündüğünde hâlâ yüzünü güldüren o an hangisi? Aşağıya yaz, bu Aralık defterimizde kalsın.'
+        },
+        {
+          day: 5,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Seninle en sıradan işler bile keyifli oluyor; yan yana yürümek, hiçbir şey yapmadan oturmak, rastgele bir şeye gülmek. İyi ki hayatımdasın.'
+        },
+        {
+          day: 6,
+          type: 'surpriz',
+          title: 'Mini Sürpriz',
+          message:
+            'Bugünün küçük görevi: Akşam telefonu bir saatliğine sessize alıp hiçbir şeye yetişmeye çalışmadan sadece yan yana vakit geçiriyoruz.'
+        },
+        {
+          day: 7,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Yeni bir haftaya başlarken ufak bir hatırlatma: Her şeye yetişmek zorunda değilsin, yorulduğunda durup nefes alabilirsin. Ben her zaman yanındayım.'
+        },
+        {
+          day: 8,
+          type: 'hediye',
+          giftName: '💌 Mini Aşk Posta Kutusu',
+          password: 'mektup',
+          clue: 'Zarfın içine konulup sevdiklerine gönderilen şey.',
+          hidingSpot:
+            'İçinde sadece sana özel hazırlanmış küçük notların olduğu mini posta kutun seni bekliyor.',
+          title: 'Sana Özel Posta',
+          message:
+            'Dijital notlar güzel ama elinle tutup açabileceğin küçük mektupların yeri başka. Şifreyi çöz ve minik posta kutunun yerini öğren.'
+        },
+        {
+          day: 9,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            'İkimizin bir şarkısı olsa ve her çaldığında sadece bizi hatırlatsa, hangisini seçerdin?'
+        },
+        {
+          day: 10,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Gülüşünün bir ortamın havasını tek saniyede nasıl değiştirdiğini muhtemelen sen bile fark etmiyorsun. Bugün bol bol gülümse.'
+        },
+        {
+          day: 11,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            "Aralık'ın üçte birini geride bıraktık bile. Zaman hızlı geçiyor ama seninle biriken her gün ayrı güzel."
+        },
+        {
+          day: 12,
+          type: 'surpriz',
+          title: 'Mini Sürpriz',
+          message:
+            'Bugün tamamen senin seçimin: Hangi filmi, diziyi ya da videoyu açmak istiyorsan itirazsız onu izliyoruz.'
+        },
+        {
+          day: 13,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            "Birlikte henüz yapmadığımız ama 'bunu kesin yapmalıyız' dediğin ilk şey ne? Yaz da listemizin en başına alalım."
+        },
+        {
+          day: 14,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Hafta başı biraz sert esebilir ama merak etme, yarın sabah seni bekleyen tatlı bir sürpriz var. Bugünlük sadece kendine iyi bak.'
+        },
+        {
+          day: 15,
+          type: 'hediye',
+          giftName: '🌸 El Yapımı Çiçek',
+          password: 'lotus',
+          clue: 'Bu takvimdeki her günün üstünde açan lotus çiçeği.',
+          hidingSpot:
+            "Hiç solmasın, her baktığında bu Aralık'ı hatırlatsın diye senin için el yapımı bir çiçek hazırladım.",
+          title: 'Hiç Solmayacak Bir Çiçek',
+          message:
+            'Gerçek çiçekler zamanla solar ama bu sefer hep seninle kalacak bir çiçek hazırladım. Şifreyi gir ve nerede saklandığını öğren.'
+        },
+        {
+          day: 16,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Ayın tam ortasındayız. Seninle paylaştığım her küçük detay, her kahkaha benim için düşündüğünden çok daha değerli.'
+        },
+        {
+          day: 17,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            'Bende en çok sevdiğin huy hangisi? (İstersen en çok sinir olduğun ufak bir huyumu da yanına ekleyebilirsin.)'
+        },
+        {
+          day: 18,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Cuma geldi. Bu hafta elinden gelenin en iyisini yaptın, şimdi omuzlarını biraz gevşetme ve haftanın yorgunluğunu bırakma zamanı.'
+        },
+        {
+          day: 19,
+          type: 'surpriz',
+          title: 'Mini Sürpriz',
+          message:
+            'Bugün ikimiz için yeni bir fotoğraf çekelim; hiçbir filtreye, poza gerek olmadan sadece o anı saklamak için.'
+        },
+        {
+          day: 20,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Kışın en güzel yanı soğuk havaya rağmen insanın içini ısıtan birinin olması. Sen benim o sıcaklığımsın Azra.'
+        },
+        {
+          day: 21,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Yılın en uzun gecesi. Karanlık ne kadar uzun sürerse sürsün, yanında güvendiğin biri olunca her gece daha huzurlu geçiyor.'
+        },
+        {
+          day: 22,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            'Önümüzdeki yıl birlikte gitmek istediğin bir şehir ya da yer yaz. İlk fırsatta rotayı oraya çevirelim.'
+        },
+        {
+          day: 23,
+          type: 'hediye',
+          giftName: '💍 El Yapımı Takı Kutusu',
+          password: 'taki',
+          clue: 'Yüzük, kolye ve küpelerin ortak adı.',
+          hidingSpot:
+            'En sevdiğin parçalarını özenle saklaman için el yapımı takı kutun hazır.',
+          title: 'Özel Parçalar İçin',
+          message:
+            'En sevdiğin parçaların için tamamen senin için hazırladığım küçük bir sürpriz var. Şifreyi çöz ve bul!'
+        },
+        {
+          day: 24,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Yılın son haftasına girerken şunu bilmeni istiyorum: Bu yılın bana verdiği en güzel şey, seninle kurduğumuz bu bağ.'
+        },
+        {
+          day: 25,
+          type: 'surpriz',
+          title: 'Mini Sürpriz',
+          message:
+            'Bugün hiçbir plan yapmıyoruz; sadece müzik açıp uzun uzun sohbet ettiğimiz sakin bir akşam olsun.'
+        },
+        {
+          day: 26,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Seninle konuşurken zamanın nasıl geçtiğini hiç anlamıyorum. İyi ki her anımı paylaşabileceğim kişi sensin.'
+        },
+        {
+          day: 27,
+          type: 'ani',
+          title: 'Anı & Soru',
+          message:
+            "Bu yıl birlikte yaşadığımız anlar arasından 'iyi ki olmuş' dediğin tek bir anı seçsen hangisi olurdu?"
+        },
+        {
+          day: 28,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Son düzlüğe girdik. Yarın sabah bu takvimin son fiziksel sürprizi seni bekliyor olacak, hazırlıklı ol.'
+        },
+        {
+          day: 29,
+          type: 'hediye',
+          giftName: '📸 Fotoğraflardan Akordiyon Albüm',
+          password: 'album',
+          clue: 'En güzel fotoğrafların bir arada saklandığı hatıra defteri.',
+          hidingSpot:
+            'Birlikte biriktirdiğimiz anları elinde tutabilmen için fotoğraflarımızdan oluşan akordiyon albümün seni bekliyor.',
+          title: 'Anılarımız Elinde',
+          message:
+            'Birlikte biriktirdiğimiz en güzel kareleri tek bir yerde topladım. Şifreyi çöz ve akordiyon albümümüze kavuş.'
+        },
+        {
+          day: 30,
+          type: 'mektup',
+          title: 'Küçük Not',
+          message:
+            'Yarın bu takvimin son günü ama bizim hikâyemizin daha çok yeni sayfası var. Bu ayı benimle bu kadar güzel yaşadığın için teşekkür ederim.'
+        },
+        {
+          day: 31,
+          type: 'final',
+          title: 'Büyük Final Mektubu',
+          message:
+            '31 gün boyunca her sabah bir zarf açtın ve birlikte koca bir ayı geride bıraktık. Bu takvim sadece küçük bir bahaneydi; asıl mesele her gün sana ne kadar değer verdiğimi hissettirebilmekti. Yeni yılda da el ele, bol kahkahalı, huzurlu ve birbirimize hep böyle yakın olalım. İyi ki varsın Azra, yeni yılımız kutlu olsun.'
+        }
+      ];
+
+      /* ==========================================================================
+         2. KATEGORİ META VERİLERİ VE YARDIMCILAR
+         ========================================================================== */
+      const TYPE_META = {
+        hediye: {
+          label: 'Saklı Hediye',
+          icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>`
+        },
+        mektup: {
+          label: 'Küçük Not',
+          icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`
+        },
+        surpriz: {
+          label: 'Mini Sürpriz',
+          icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`
+        },
+        ani: {
+          label: 'Anı & Soru',
+          icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`
+        },
+        final: {
+          label: 'Büyük Final',
+          icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path></svg>`
+        }
+      };
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* Türkçe karakter toleranslı, büyük/küçük harf duyarsız şifre normalleştirme */
+      function normalizePassword(text) {
+        return String(text || '')
+          .trim()
+          .replace(/İ/g, 'i')
+          .replace(/I/g, 'i')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/ı/g, 'i')
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ş/g, 's')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c')
+          .replace(/\s+/g, '');
+      }
+
+      /* ==========================================================================
+         3. DURUM YÖNETİMİ (localStorage)
+         ========================================================================== */
+      const KEYS = {
+        opened: 'azra_advent_2026_opened',
+        found: 'azra_advent_2026_found',
+        unlocked: 'azra_advent_2026_unlocked',
+        answers: 'azra_advent_2026_answers'
+      };
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // Depolama erişilemezse sessizce geç
+        }
+      }
+
+      const state = {
+        opened: readJson(KEYS.opened, []),
+        foundGifts: readJson(KEYS.found, []),
+        unlockedGifts: readJson(KEYS.unlocked, []),
+        memories: readJson(KEYS.answers, {})
+      };
+
+      let activeModalDay = null;
+      let toastTimer = null;
+      let lastUnlockedCount = -1;
+
+      function getDayData(dayNum) {
+        return DAYS.find((d) => d.day === dayNum);
+      }
+
+      /* ==========================================================================
+         4. HER SABAH 08:00 (+03:00 TÜRKİYE SAATİ) KİLİT MANTIĞI VE CANLI GERİ SAYIM
+         ========================================================================== */
+      function getUnlockDateForDay(day) {
+        return new Date(`2026-12-${String(day).padStart(2, '0')}T08:00:00+03:00`);
+      }
+
+      function isDayUnlocked(day) {
+        return Date.now() >= getUnlockDateForDay(day).getTime();
+      }
+
+      function getNextLockedDay() {
+        const now = Date.now();
+        for (let d = 1; d <= 31; d++) {
+          const target = getUnlockDateForDay(d);
+          if (now < target.getTime()) {
+            return { day: d, target };
+          }
+        }
+        return null;
+      }
+
+      function updateCountdown() {
+        const labelEl = document.getElementById('countdownLabel');
+        const valueEl = document.getElementById('countdownValue');
+
+        const unlockedCount = DAYS.filter((d) => isDayUnlocked(d.day)).length;
+        if (lastUnlockedCount !== -1 && unlockedCount !== lastUnlockedCount) {
+          renderCalendar();
+          if (activeModalDay !== null) updateModalNavigation();
+        }
+        lastUnlockedCount = unlockedCount;
+
+        const next = getNextLockedDay();
+        if (!next) {
+          labelEl.textContent = 'Aralık Takvimi';
+          valueEl.textContent = 'Tüm 31 Zarf Açık';
+          return;
+        }
+
+        const diff = Math.max(0, next.target.getTime() - Date.now());
+        const days = Math.floor(diff / 86400000);
+        const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+        labelEl.textContent = `${next.day} Aralık 08:00'e Kalan`;
+        valueEl.textContent = days > 0 ? `${days}g ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+      }
+
+      /* ==========================================================================
+         5. TOAST VE LOTUS SVG
+         ========================================================================== */
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-3');
+        }, 3200);
+      }
+
+      function getLotusSvg(sizeClass) {
+        return `
+          <svg class="lotus-svg ${sizeClass}" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M46 69 Q60 73 74 69" stroke="#2d5727" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+            <path d="M45 58 C31 48 24 35 23 24 C34 26 44 35 51 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M75 58 C89 48 96 35 97 24 C86 26 76 35 69 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      /* ==========================================================================
+         6. TAKVİM IZGARASI VE İLERLEME
+         ========================================================================== */
+      function updateStats() {
+        const openedCount = state.opened.length;
+        document.getElementById('progressText').textContent = `${openedCount} / 31`;
+        document.getElementById('progressBar').style.width = `${(openedCount / 31) * 100}%`;
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        DAYS.forEach((item) => {
+          const unlocked = isDayUnlocked(item.day);
+          const opened = state.opened.includes(item.day);
+          const isGift = item.type === 'hediye';
+          const isFound = state.foundGifts.includes(item.day);
+          const isFinale = item.day === 31 || item.type === 'final';
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.dataset.day = String(item.day);
+
+          const classes = [
+            'day-card text-left p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[182px] cursor-pointer',
+            unlocked ? 'is-unlocked' : 'is-locked',
+            opened ? 'is-opened' : '',
+            isFinale ? 'is-finale col-span-2' : ''
+          ];
+          card.className = classes.filter(Boolean).join(' ');
+
+          let lotusCenter = '';
+          if (!unlocked) {
+            lotusCenter = `
+              <span class="lotus-card-wrap lotus-state-locked" title="Kilitli — ${item.day} Aralık saat 08:00'de açılır">
+                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
+                <span class="lotus-lock-mini">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </span>
+              </span>`;
+          } else if (!opened) {
+            lotusCenter = `
+              <span class="lotus-card-wrap lotus-state-unlocked" title="Zarfı Aç">
+                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
+              </span>`;
+          } else {
+            lotusCenter = `
+              <span class="lotus-card-wrap lotus-state-opened" title="Açıldı">
+                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
+              </span>`;
+          }
+
+          const topRightMeta = `
+            <div class="flex items-center gap-1.5">
+              ${isGift && isFound ? '<span class="card-found-stamp px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">BULUNDU ✓</span>' : ''}
+              ${opened && !(isGift && isFound) ? '<span class="text-[10px] text-[#d8b4fe]/80 font-medium">Açıldı</span>' : ''}
+            </div>`;
+
+          const bottomText = !unlocked
+            ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • 08:00</p>`
+            : opened
+            ? `<p class="text-xs sm:text-sm font-medium text-[#fdf9f3] line-clamp-2 leading-snug text-center">${escapeHtml(item.title)}</p>`
+            : `<p class="text-xs text-[#d8b4fe]/95 text-center">${isFinale ? 'Büyük final zarfı hazır' : 'Zarfı aç'}</p>`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-serif-editorial text-2xl sm:text-3xl font-semibold leading-none tabular-nums ${
+                  unlocked ? 'text-[#fdf9f3]' : 'text-[#bda4d9]/55'
+                }">${String(item.day).padStart(2, '0')}</span>
+                <span class="text-[10px] uppercase tracking-[0.15em] ${
+                  isFinale ? 'text-[#e9c993]' : 'text-[#bda4d9]/80'
+                }">Ara</span>
+              </div>
+              ${topRightMeta}
+            </div>
+            <div class="my-2.5 flex items-center justify-center w-full">
+              ${lotusCenter}
+            </div>
+            <div class="w-full">
+              ${isFinale ? '<p class="text-[10px] uppercase tracking-[0.2em] text-[#e9c993] text-center mb-0.5">Büyük Final</p>' : ''}
+              ${bottomText}
+            </div>
+          `;
+
+          card.addEventListener('click', () => handleDayClick(item.day, card));
+          grid.appendChild(card);
+        });
+      }
+
+      /* ==========================================================================
+         7. MODAL VE ŞİFRELİ SAKLI HEDİYE AKIŞI
+         ========================================================================== */
+      function handleDayClick(day, cardEl) {
+        if (!isDayUnlocked(day)) {
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+          showToast(`Sabırsızlanma Azra, bu zarf ${day} Aralık saat 08:00'de açılacak.`);
+          return;
+        }
+        openModal(day);
+      }
+
+      function openModal(day) {
+        activeModalDay = day;
+        const modal = document.getElementById('dayModal');
+        const sealedView = document.getElementById('sealedView');
+        const letterView = document.getElementById('letterView');
+        const alreadyOpened = state.opened.includes(day);
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        updateModalNavigation();
+
+        if (!alreadyOpened) {
+          document.getElementById('sealedDateLabel').textContent = `${day} ARALIK`;
+          const sealBtn = document.getElementById('breakSealBtn');
+          sealBtn.classList.remove('wax-seal-breaking');
+          sealedView.classList.remove('hidden');
+          letterView.classList.add('hidden');
+        } else {
+          sealedView.classList.add('hidden');
+          letterView.classList.remove('hidden');
+          populateLetter(day);
+        }
+      }
+
+      function closeModal() {
+        document.getElementById('dayModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        activeModalDay = null;
+      }
+
+      function updateModalNavigation() {
+        const unlockedDays = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
+        const idx = unlockedDays.indexOf(activeModalDay);
+        document.getElementById('prevDayBtn').disabled = idx <= 0;
+        document.getElementById('nextDayBtn').disabled = idx === -1 || idx >= unlockedDays.length - 1;
+      }
+
+      function populateLetter(day) {
+        const item = getDayData(day);
+        const meta = TYPE_META[item.type] || TYPE_META.mektup;
+
+        document.getElementById('modalDayNum').textContent = String(day).padStart(2, '0');
+        document.getElementById('modalCategoryBadge').innerHTML = `${meta.icon}<span>${meta.label}</span>`;
+        document.getElementById('modalTitle').textContent = item.title;
+        document.getElementById('modalMessage').textContent = item.message;
+
+        // Şifreli Saklı Hediye bölümü
+        const giftSec = document.getElementById('giftSection');
+        if (item.type === 'hediye') {
+          giftSec.classList.remove('hidden');
+          document.getElementById('giftNameDisplay').textContent = item.giftName || 'Saklı Sürpriz';
+
+          const clueWrap = document.getElementById('giftClueWrapper');
+          if (item.clue && item.clue.trim()) {
+            clueWrap.classList.remove('hidden');
+            document.getElementById('giftClueText').textContent = item.clue;
+          } else {
+            clueWrap.classList.add('hidden');
+          }
+
+          document.getElementById('giftSpotText').textContent = item.hidingSpot || '';
+          document.getElementById('giftPasswordInput').value = '';
+          document.getElementById('giftPasswordError').classList.add('hidden');
+          updateGiftUI(day);
+        } else {
+          giftSec.classList.add('hidden');
+        }
+
+        // Anı & Soru bölümü
+        const memorySec = document.getElementById('memorySection');
+        if (item.type === 'ani') {
+          memorySec.classList.remove('hidden');
+          document.getElementById('memoryTextarea').value = state.memories[day] || '';
+          document.getElementById('memorySavedStatus').textContent = state.memories[day]
+            ? 'Kaydedildi ✓'
+            : '';
+        } else {
+          memorySec.classList.add('hidden');
+        }
+      }
+
+      function updateGiftUI(day) {
+        const isUnlocked = state.unlockedGifts.includes(day);
+        const isFound = state.foundGifts.includes(day);
+
+        const spotEl = document.getElementById('giftSpotText');
+        const passForm = document.getElementById('giftPasswordForm');
+        const foundBtn = document.getElementById('markFoundBtn');
+        const stampEl = document.getElementById('giftFoundStamp');
+
+        if (isUnlocked) {
+          spotEl.classList.remove('spot-blurred');
+          spotEl.classList.add('spot-revealed');
+          passForm.classList.add('hidden');
+          foundBtn.classList.toggle('hidden', isFound);
+        } else {
+          spotEl.classList.add('spot-blurred');
+          spotEl.classList.remove('spot-revealed');
+          passForm.classList.remove('hidden');
+          foundBtn.classList.add('hidden');
+        }
+
+        stampEl.classList.toggle('hidden', !isFound);
+      }
+
+      function updateFavoriteUI(day) {
+        const isFav = state.favorites.includes(day);
+        const btn = document.getElementById('favoriteBtn');
+        const icon = document.getElementById('favoriteIcon');
+        const label = document.getElementById('favoriteLabel');
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        icon.setAttribute('fill', isFav ? '#c81d4e' : 'none');
+        icon.setAttribute('stroke', isFav ? '#c81d4e' : 'currentColor');
+        label.textContent = isFav ? 'Favorilerde' : 'Favori';
+      }
+
+      /* ==========================================================================
+         8. KONFETİ (31 ARALIK BÜYÜK FİNAL & HEDİYE BULUNDUĞUNDA)
+         ========================================================================== */
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function fireConfetti(isGrandFinale) {
+        if (reducedMotion) return;
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#c81d4e', '#ba8af5', '#d8b4fe', '#e9c993', '#f5ecff'];
+        const count = isGrandFinale ? 130 : 52;
+        const pieces = Array.from({ length: count }, () => ({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+          y: canvas.height * 0.45,
+          vx: (Math.random() - 0.5) * (isGrandFinale ? 12.5 : 8),
+          vy: -Math.random() * (isGrandFinale ? 12.5 : 8.5) - 3,
+          size: Math.random() * 6.5 + 3.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          life: 1
+        }));
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.24;
+            p.rot += p.vRot;
+            p.life -= isGrandFinale ? 0.01 : 0.016;
+            if (p.life > 0) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          if (alive) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* ==========================================================================
+         9. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+         ========================================================================== */
+      function bindEvents() {
+        // Zarf açma (Lotus dokunuşu)
+        document.getElementById('breakSealBtn').addEventListener('click', () => {
+          if (activeModalDay === null) return;
+          const sealBtn = document.getElementById('breakSealBtn');
+          sealBtn.classList.add('wax-seal-breaking');
+
+          setTimeout(() => {
+            if (!state.opened.includes(activeModalDay)) {
+              state.opened.push(activeModalDay);
+              writeJson(KEYS.opened, state.opened);
+            }
+            document.getElementById('sealedView').classList.add('hidden');
+            document.getElementById('letterView').classList.remove('hidden');
+            populateLetter(activeModalDay);
+            updateStats();
+            renderCalendar();
+            const dayObj = getDayData(activeModalDay);
+            if (activeModalDay === 31 || dayObj.type === 'final') {
+              fireConfetti(true);
+            }
+          }, reducedMotion ? 10 : 420);
+        });
+
+        // Şifreli Hediye Kilidi Açma
+        document.getElementById('giftPasswordForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (activeModalDay === null) return;
+          const item = getDayData(activeModalDay);
+          const inputEl = document.getElementById('giftPasswordInput');
+          const inputVal = inputEl.value;
+          const errEl = document.getElementById('giftPasswordError');
+
+          if (!inputVal.trim()) {
+            errEl.textContent = 'Lütfen önce şifreyi yaz.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (normalizePassword(inputVal) === normalizePassword(item.password)) {
+            errEl.classList.add('hidden');
+            if (!state.unlockedGifts.includes(activeModalDay)) {
+              state.unlockedGifts.push(activeModalDay);
+              writeJson(KEYS.unlocked, state.unlockedGifts);
+            }
+            updateGiftUI(activeModalDay);
+            fireConfetti(false);
+            showToast('Şifre doğru! Hediyenin saklandığı yer açıldı.');
+          } else {
+            errEl.textContent = 'Şifre eşleşmedi, ipucuna bir kez daha göz at.';
+            errEl.classList.remove('hidden');
+            inputEl.classList.remove('animate-shake');
+            void inputEl.offsetWidth;
+            inputEl.classList.add('animate-shake');
+          }
+        });
+
+        // Hediyemi buldum
+        document.getElementById('markFoundBtn').addEventListener('click', () => {
+          if (activeModalDay === null) return;
+          if (!state.foundGifts.includes(activeModalDay)) {
+            state.foundGifts.push(activeModalDay);
+            writeJson(KEYS.found, state.foundGifts);
+          }
+          updateGiftUI(activeModalDay);
+          updateStats();
+          renderCalendar();
+          fireConfetti(false);
+          showToast('Harika! Hediyen bulundu olarak mühürlendi.');
+        });
+
+        // Anı notu saklama
+        document.getElementById('saveMemoryBtn').addEventListener('click', () => {
+          if (activeModalDay === null) return;
+          const val = document.getElementById('memoryTextarea').value.trim();
+          state.memories[activeModalDay] = val;
+          writeJson(KEYS.answers, state.memories);
+          document.getElementById('memorySavedStatus').textContent = val
+            ? 'Kaydedildi ✓'
+            : 'Not temizlendi.';
+          showToast('Notun güvenle saklandı.');
+        });
+
+        // Modal kapatma & navigasyon
+        document.getElementById('closeModalTopBtn').addEventListener('click', closeModal);
+        document.getElementById('closePaperBtn').addEventListener('click', closeModal);
+        document.getElementById('dayModal').addEventListener('click', (e) => {
+          if (e.target.id === 'dayModal') closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (activeModalDay !== null && e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          const unlocked = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
+          const idx = unlocked.indexOf(activeModalDay);
+          if (idx > 0) openModal(unlocked[idx - 1]);
+        });
+
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          const unlocked = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
+          const idx = unlocked.indexOf(activeModalDay);
+          if (idx !== -1 && idx < unlocked.length - 1) openModal(unlocked[idx + 1]);
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        updateStats();
+        updateCountdown();
+        renderCalendar();
+        bindEvents();
+        setInterval(updateCountdown, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
