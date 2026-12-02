@@ -4,6 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Azra'nın Aralık Takvimi</title>
+  <meta name="description" content="Azra için her sabah 08:00'de yeni bir zarfın açıldığı 31 günlük Aralık takvimi." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#14091e" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Paylaşım önizlemesi (WhatsApp / iMessage) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:title" content="Azra'nın Aralık Takvimi" />
+  <meta property="og:description" content="Her sabah 08:00'de senin için mühürlenmiş yeni bir lotus açılır." />
+  <meta name="twitter:card" content="summary" />
+
+  <!-- Favicon: satır içi lotus SVG (ek dosya gerektirmez) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2314091e'/%3E%3Cg transform='translate(0 18)' stroke='%231C1524' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z' fill='%234e8c45'/%3E%3Cpath d='M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z' fill='%234e8c45'/%3E%3Cpath d='M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z' fill='%23d8b4fe'/%3E%3Cpath d='M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z' fill='%23d8b4fe'/%3E%3Cpath d='M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z' fill='%23cfa8fa'/%3E%3Cpath d='M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z' fill='%23e2c8ff'/%3E%3C/g%3E%3C/svg%3E"
+  />
 
   <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,9 +30,6 @@
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     :root {
@@ -51,11 +66,47 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(155deg, var(--bg-canvas-start) 0%, #1b0c29 48%, var(--bg-canvas-end) 100%);
-      background-attachment: fixed;
       position: relative;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* iOS Safari'de background-attachment: fixed titrediği için sabit katman kullanılır */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(155deg, var(--bg-canvas-start) 0%, #1b0c29 48%, var(--bg-canvas-end) 100%);
+    }
+
+    /* Klavye odak halkası */
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--lilac);
+      outline-offset: 3px;
+    }
+
+    .letter-paper button:focus-visible {
+      outline-color: var(--crimson);
+    }
+
+    /* Programatik odak alan başlık için halka gösterme */
+    #modalTitle:focus {
+      outline: none;
+    }
+
+    /* Bugünün zarfı vurgusu */
+    .day-card.is-today {
+      border-color: rgba(233, 201, 147, 0.62);
+      box-shadow: 0 0 0 1px rgba(233, 201, 147, 0.28), 0 0 32px rgba(200, 29, 78, 0.28);
+    }
+
+    .today-badge {
+      background: linear-gradient(90deg, #c81d4e, #9f1239);
+      color: #fdf9f3;
+      letter-spacing: 0.14em;
     }
 
     .font-serif-editorial {
@@ -343,6 +394,175 @@
       animation: modal-in 0.32s var(--ease-editorial);
     }
 
+    /* Basit Giriş Kilit Ekranı */
+    .access-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at 50% 35%, rgba(47, 23, 71, 0.92) 0%, rgba(20, 9, 30, 0.98) 72%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.36s var(--ease-editorial);
+    }
+
+    .access-gate.is-leaving {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .access-gate-card {
+      width: 100%;
+      max-width: 24rem;
+      border-radius: 1.75rem;
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+      background: linear-gradient(165deg, rgba(43, 20, 66, 0.96) 0%, rgba(24, 10, 38, 0.98) 100%);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 44px rgba(186, 138, 245, 0.18);
+      animation: modal-in 0.36s var(--ease-editorial);
+    }
+
+    .access-gate-input {
+      width: 100%;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 9, 30, 0.85);
+      color: var(--lilac-soft);
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      text-align: center;
+      letter-spacing: 0.06em;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .access-gate-input:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(200, 29, 78, 0.28);
+    }
+
+    .access-gate-btn {
+      width: 100%;
+      margin-top: 0.75rem;
+      border-radius: 0.85rem;
+      padding: 0.8rem 1.25rem;
+      background: linear-gradient(90deg, #c81d4e 0%, #9f1239 100%);
+      color: #fdf9f3;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .access-gate-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .access-gate-input-wrap {
+      position: relative;
+    }
+
+    .access-gate-toggle {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--lilac-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .access-gate-toggle:hover {
+      color: var(--lilac-soft);
+    }
+
+    /* Üst Kısayol Butonları (Bugünün Zarfı & Anı Defterim) */
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .quick-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-editorial), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .quick-btn-primary {
+      background: linear-gradient(90deg, #c81d4e 0%, #9f1239 100%);
+      color: #fdf9f3;
+      border: 1px solid rgba(233, 201, 147, 0.35);
+      box-shadow: 0 6px 20px rgba(200, 29, 78, 0.32);
+    }
+
+    .quick-btn-secondary {
+      background: rgba(36, 17, 54, 0.92);
+      color: #f5ecff;
+      border: 1px solid var(--border-strong);
+    }
+
+    .quick-btn-secondary:hover {
+      background: rgba(52, 26, 79, 0.96);
+    }
+
+    .card-note-badge {
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      background: rgba(186, 138, 245, 0.2);
+      color: #f5ecff;
+    }
+
+    .card-key-badge {
+      border: 1px solid rgba(233, 201, 147, 0.55);
+      background: rgba(233, 201, 147, 0.16);
+      color: #e9c993;
+    }
+
+    /* Anı Defterim Öğeleri */
+    .journal-entry {
+      border-radius: 1rem;
+      border: 1px solid rgba(88, 28, 135, 0.15);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1rem 1.1rem;
+    }
+
+    /* Mobil GPU & Pil Optimizasyonu */
+    @media (max-width: 640px) {
+      .spiral-svg-primary,
+      .spiral-svg-secondary {
+        filter: none;
+        will-change: transform;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -351,8 +571,35 @@
       }
     }
   </style>
+  <!-- Tailwind CSS v3.4.17 (derlenmiş & küçültülmüş; Play CDN yerine). Sınıf eklenirse yeniden derlenmeli. -->
+  <style id="tailwind-compiled">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.my-2\.5{margin-top:.625rem;margin-bottom:.625rem}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:.125rem}.mt-16{margin-top:4rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2{height:.5rem}.h-28{height:7rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[90vh\]{max-height:90vh}.min-h-\[168px\]{min-height:168px}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-16{width:4rem}.w-2{width:.5rem}.w-20{width:5rem}.w-3\.5{width:.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-\[92vw\]{max-width:92vw}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.translate-y-0{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px}.translate-y-3{--tw-translate-y:0.75rem}.transform,.translate-y-3{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-y{resize:vertical}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-pre-line{white-space:pre-line}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#581c87\]\/15{border-color:#581c8726}.border-\[\#581c87\]\/20{border-color:#581c8733}.border-\[\#581c87\]\/25{border-color:#581c8740}.border-\[\#581c87\]\/30{border-color:#581c874d}.border-\[\#c81d4e\]\/25{border-color:#c81d4e40}.border-\[\#c81d4e\]\/40{border-color:#c81d4e66}.border-\[\#c81d4e\]\/45{border-color:#c81d4e73}.border-\[\#d8b4fe\]\/40{border-color:#d8b4fe66}.border-\[var\(--border-strong\)\]{border-color:var(--border-strong)}.border-\[var\(--border-subtle\)\]{border-color:var(--border-subtle)}.border-white\/10{border-color:#ffffff1a}.bg-\[\#14091e\]{--tw-bg-opacity:1;background-color:rgb(20 9 30/var(--tw-bg-opacity,1))}.bg-\[\#241136\]\/90{background-color:#241136e6}.bg-\[\#2b1442\]{--tw-bg-opacity:1;background-color:rgb(43 20 66/var(--tw-bg-opacity,1))}.bg-\[\#581c87\]{--tw-bg-opacity:1;background-color:rgb(88 28 135/var(--tw-bg-opacity,1))}.bg-\[\#581c87\]\/10{background-color:#581c871a}.bg-\[\#581c87\]\/\[0\.05\]{background-color:#581c870d}.bg-\[\#c81d4e\]{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.bg-\[\#c81d4e\]\/20{background-color:#c81d4e33}.bg-\[\#f9f3eb\]{--tw-bg-opacity:1;background-color:rgb(249 243 235/var(--tw-bg-opacity,1))}.bg-\[\#fdf9f3\]{--tw-bg-opacity:1;background-color:rgb(253 249 243/var(--tw-bg-opacity,1))}.bg-white\/95{background-color:#fffffff2}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-\[\#2b1442\]{--tw-gradient-from:#2b1442 var(--tw-gradient-from-position);--tw-gradient-to:#2b144200 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-\[\#c81d4e\]{--tw-gradient-from:#c81d4e var(--tw-gradient-from-position);--tw-gradient-to:#c81d4e00 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-\[\#ba8af5\]{--tw-gradient-to:#ba8af500 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ba8af5 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-\[\#1b0c2b\]{--tw-gradient-to:#1b0c2b var(--tw-gradient-to-position)}.to-\[\#d8b4fe\]{--tw-gradient-to:#d8b4fe var(--tw-gradient-to-position)}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-16{padding-bottom:4rem}.pb-4{padding-bottom:1rem}.pt-4{padding-top:1rem}.pt-8{padding-top:2rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[15px\]{font-size:15px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-\[1\.1\]{line-height:1.1}.leading-\[1\.82\]{line-height:1.82}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.15em\]{letter-spacing:.15em}.tracking-\[0\.16em\]{letter-spacing:.16em}.tracking-\[0\.18em\]{letter-spacing:.18em}.tracking-\[0\.22em\]{letter-spacing:.22em}.tracking-\[0\.2em\]{letter-spacing:.2em}.tracking-tight{letter-spacing:-.025em}.text-\[\#241332\]{--tw-text-opacity:1;color:rgb(36 19 50/var(--tw-text-opacity,1))}.text-\[\#581c87\]{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-\[\#bda4d9\]{--tw-text-opacity:1;color:rgb(189 164 217/var(--tw-text-opacity,1))}.text-\[\#bda4d9\]\/55{color:#bda4d98c}.text-\[\#bda4d9\]\/65{color:#bda4d9a6}.text-\[\#bda4d9\]\/80{color:#bda4d9cc}.text-\[\#c81d4e\]{--tw-text-opacity:1;color:rgb(200 29 78/var(--tw-text-opacity,1))}.text-\[\#d8b4fe\]{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-\[\#d8b4fe\]\/80{color:#d8b4fecc}.text-\[\#d8b4fe\]\/90{color:#d8b4fee6}.text-\[\#d8b4fe\]\/95{color:#d8b4fef2}.text-\[\#e9c993\]{--tw-text-opacity:1;color:rgb(233 201 147/var(--tw-text-opacity,1))}.text-\[\#f5ecff\]{--tw-text-opacity:1;color:rgb(245 236 255/var(--tw-text-opacity,1))}.text-\[\#fdf9f3\]{--tw-text-opacity:1;color:rgb(253 249 243/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px #00000040;--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-\[0_30px_80px_rgba\(0\2c 0\2c 0\2c 0\.7\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_30px_80px_rgba\(0\2c 0\2c 0\2c 0\.7\)\]{--tw-shadow:0 30px 80px #000000b3;--tw-shadow-colored:0 30px 80px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 #0000000d;--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px #0000001a) drop-shadow(0 1px 1px #0000000f)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.duration-500{transition-duration:.5s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.selection\:bg-\[\#c81d4e\] ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.selection\:bg-\[\#c81d4e\] ::selection{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.selection\:text-\[\#fdf9f3\] ::-moz-selection{--tw-text-opacity:1;color:rgb(253 249 243/var(--tw-text-opacity,1))}.selection\:text-\[\#fdf9f3\] ::selection{--tw-text-opacity:1;color:rgb(253 249 243/var(--tw-text-opacity,1))}.selection\:bg-\[\#c81d4e\]::-moz-selection{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.selection\:bg-\[\#c81d4e\]::selection{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.selection\:text-\[\#fdf9f3\]::-moz-selection{--tw-text-opacity:1;color:rgb(253 249 243/var(--tw-text-opacity,1))}.selection\:text-\[\#fdf9f3\]::selection{--tw-text-opacity:1;color:rgb(253 249 243/var(--tw-text-opacity,1))}.hover\:border-\[\#c81d4e\]:hover{--tw-border-opacity:1;border-color:rgb(200 29 78/var(--tw-border-opacity,1))}.hover\:bg-\[\#341a4f\]:hover{--tw-bg-opacity:1;background-color:rgb(52 26 79/var(--tw-bg-opacity,1))}.hover\:bg-\[\#581c87\]\/10:hover{background-color:#581c871a}.hover\:bg-\[\#6b21a8\]:hover{--tw-bg-opacity:1;background-color:rgb(107 33 168/var(--tw-bg-opacity,1))}.hover\:bg-\[\#9f1239\]:hover{--tw-bg-opacity:1;background-color:rgb(159 18 57/var(--tw-bg-opacity,1))}.hover\:bg-\[\#c81d4e\]:hover{--tw-bg-opacity:1;background-color:rgb(200 29 78/var(--tw-bg-opacity,1))}.focus\:border-\[\#c81d4e\]:focus{--tw-border-opacity:1;border-color:rgb(200 29 78/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid #0000;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-35:disabled{opacity:.35}@media (min-width:640px){.sm\:mb-12{margin-bottom:3rem}.sm\:h-14{height:3.5rem}.sm\:h-16{height:4rem}.sm\:h-32{height:8rem}.sm\:min-h-\[182px\]{min-height:182px}.sm\:w-20{width:5rem}.sm\:w-24{width:6rem}.sm\:w-44{width:11rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-4{gap:1rem}.sm\:p-12{padding:3rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-9{padding:2.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-12{padding-top:3rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style>
 </head>
 <body class="selection:bg-[#c81d4e] selection:text-[#fdf9f3]">
+
+  <!-- Tek tanımlı lotus sembolü: tüm lotuslar <use href="#lotus-symbol"> ile buradan çizilir -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="lotus-symbol" viewBox="0 0 120 84">
+        <g stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32"/>
+          <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32"/>
+          <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45"/>
+          <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45"/>
+          <path d="M45 58 C31 48 24 35 23 24 C34 26 44 35 51 50 Z" fill="#ba8af5"/>
+          <path d="M75 58 C89 48 96 35 97 24 C86 26 76 35 69 50 Z" fill="#ba8af5"/>
+          <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8"/>
+          <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8"/>
+          <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa"/>
+          <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe"/>
+          <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe"/>
+          <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff"/>
+          <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff"/>
+          <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff"/>
+        </g>
+        <path d="M46 69 Q60 73 74 69" stroke="#2d5727" stroke-width="2" stroke-linecap="round" opacity="0.65" fill="none"/>
+      </symbol>
+    </defs>
+  </svg>
 
   <!-- Arka Plan Belirgin Spiral Silüeti -->
   <div class="spiral-bg-layer" aria-hidden="true">
@@ -386,8 +633,51 @@
   <!-- Konfeti Canvas -->
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50" aria-hidden="true"></canvas>
 
+  <!-- Giriş Kilit Ekranı (Sadece Azra İçin) -->
+  <div id="accessGate" class="access-gate" role="dialog" aria-modal="true" aria-labelledby="accessGateTitle">
+    <div class="access-gate-card">
+      <svg class="lotus-svg w-20 h-14 mx-auto mb-4" viewBox="0 0 120 84" aria-hidden="true" focusable="false">
+        <use href="#lotus-symbol"></use>
+      </svg>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d8b4fe] mb-2">Özel Takvim</p>
+      <h2 id="accessGateTitle" class="font-serif-editorial text-3xl font-semibold text-[#fdf9f3] mb-2">
+        Bu Takvim Kime Ait?
+      </h2>
+      <p class="text-xs text-[#bda4d9] leading-relaxed mb-6">
+        İçeri girmek için şifreyi yaz.
+      </p>
+      <form id="accessGateForm" novalidate>
+        <label for="accessGateInput" class="sr-only">Giriş şifresi</label>
+        <div class="access-gate-input-wrap">
+          <input
+            id="accessGateInput"
+            type="password"
+            autocomplete="off"
+            placeholder="Şifre..."
+            class="access-gate-input"
+            style="padding-right: 2.75rem;"
+          />
+          <button
+            id="accessGateToggleBtn"
+            type="button"
+            class="access-gate-toggle"
+            aria-label="Şifreyi göster"
+            aria-pressed="false"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p id="accessGateError" class="hidden text-xs font-medium text-[#c81d4e] mt-2" role="alert"></p>
+        <button type="submit" class="access-gate-btn">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Ana İçerik -->
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
+  <div id="appShell" class="hidden relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
 
     <!-- Üst Başlık -->
     <header class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
@@ -441,13 +731,29 @@
           </div>
         </div>
       </div>
+
+      <!-- Hızlı Kısayollar: Bugünün Zarfı & Anı Defterim -->
+      <div class="quick-actions">
+        <button id="openTodayBtn" type="button" class="quick-btn quick-btn-primary hidden">
+          <span>Bugünün Zarfını Aç</span>
+        </button>
+        <button id="openJournalBtn" type="button" class="quick-btn quick-btn-secondary">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Anı Defterim</span>
+          <span id="journalCountBadge" class="tabular-nums opacity-80">(0)</span>
+        </button>
+      </div>
     </header>
 
-    <!-- 31 Günlük Responsive Takvim Izgarası -->
+    <!-- 31 Günlük Responsive Takvim Izgarası (sütun sayıları 30'un bölenleri: final kartı her zaman tam satır) -->
     <main>
+      <h2 class="sr-only">Takvim günleri</h2>
       <div
         id="calendarGrid"
-        class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5 sm:gap-4"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4"
       >
         <!-- Gün kartları JavaScript ile oluşturulur -->
       </div>
@@ -521,23 +827,7 @@
           class="lotus-standalone-btn mx-auto"
           aria-label="Lotus Çiçeğine Dokun ve Zarfı Aç"
         >
-          <svg class="lotus-svg w-36 h-28 sm:w-44 sm:h-32" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M46 69 Q60 73 74 69" stroke="#2d5727" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-            <path d="M45 58 C31 48 24 35 23 24 C34 26 44 35 51 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M75 58 C89 48 96 35 97 24 C86 26 76 35 69 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-          </svg>
+          <svg class="lotus-svg w-36 h-28 sm:w-44 sm:h-32" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><use href="#lotus-symbol"></use></svg>
           <span class="mt-2 text-xs uppercase tracking-[0.2em] text-[#f5ecff] font-semibold">Zarfı Aç</span>
         </button>
       </div>
@@ -547,23 +837,12 @@
         <div class="letter-paper-accent-bar" aria-hidden="true"></div>
 
         <div class="letter-paper-inner p-6 sm:p-9">
-          <!-- Üst Meta & Kağıt İçi Kapatma (✕) -->
+          <!-- Üst Meta (kapatma butonu modalın üst barında, tek noktada) -->
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[#581c87]/15">
             <div class="flex items-center gap-2.5">
               <span class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#c81d4e] tabular-nums" id="modalDayNum">01</span>
               <span class="text-xs uppercase tracking-[0.16em] text-[#581c87] font-semibold">Aralık</span>
               <span id="modalCategoryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#581c87]/10 text-[#581c87]"></span>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button
-                id="closePaperBtn"
-                type="button"
-                class="w-8 h-8 rounded-full border border-[#581c87]/20 text-[#581c87] hover:bg-[#c81d4e] hover:text-white hover:border-[#c81d4e] flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Notu kapat"
-              >
-                <span class="text-sm leading-none font-bold">✕</span>
-              </button>
             </div>
           </div>
 
@@ -647,15 +926,25 @@
                 placeholder="İçinden geçenleri buraya yazabilirsin Azra..."
                 class="lined-textarea w-full rounded-xl border border-[#581c87]/20 text-sm focus:border-[#c81d4e] focus:outline-none resize-y"
               ></textarea>
-              <div class="flex items-center justify-between mt-3">
-                <span id="memorySavedStatus" class="text-xs font-medium text-[#581c87]"></span>
-                <button
-                  id="saveMemoryBtn"
-                  type="button"
-                  class="px-4 py-2 rounded-xl bg-[#581c87] text-white text-xs font-semibold hover:bg-[#6b21a8] transition-colors cursor-pointer"
-                >
-                  Kaydet
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2.5 mt-3">
+                <span id="memorySavedStatus" class="text-xs font-medium text-[#581c87]" aria-live="polite"></span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    id="shareMemoryBtn"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#581c87]/30 text-[#581c87] text-xs font-semibold hover:bg-[#581c87]/10 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    Bana Gönder
+                  </button>
+                  <button
+                    id="saveMemoryBtn"
+                    type="button"
+                    class="px-4 py-2 rounded-xl bg-[#581c87] text-white text-xs font-semibold hover:bg-[#6b21a8] transition-colors cursor-pointer"
+                  >
+                    Kaydet
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -663,23 +952,73 @@
             <div class="pt-4 mt-2 border-t border-[#581c87]/15 flex items-center justify-between text-xs text-[#581c87]">
               <span class="font-serif-editorial italic text-lg font-semibold text-[#c81d4e]">Sevgiyle,</span>
               <span class="inline-flex items-center gap-2" aria-hidden="true">
-                <svg class="w-9 h-7" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                  <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.6" stroke-linejoin="round"/>
-                </svg>
+                <svg class="w-9 h-7" viewBox="0 0 120 84" focusable="false"><use href="#lotus-symbol"></use></svg>
                 <span class="font-semibold text-[#581c87]">Aralık 2026</span>
               </span>
             </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Anı Defterim Modalı -->
+  <div
+    id="journalModal"
+    class="hidden fixed inset-0 z-40 modal-backdrop-blur flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="journalModalTitle"
+  >
+    <div class="modal-panel relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <span class="text-xs uppercase tracking-[0.18em] text-[#d8b4fe] font-semibold">Anı Defterim</span>
+        <button
+          id="closeJournalBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-[#241136]/90 border border-[var(--border-strong)] text-[#f5ecff] hover:bg-[#c81d4e] hover:border-[#c81d4e] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Anı defterini kapat"
+        >
+          <span class="text-base leading-none font-semibold">✕</span>
+        </button>
+      </div>
+
+      <article class="letter-paper rounded-3xl">
+        <div class="letter-paper-accent-bar" aria-hidden="true"></div>
+        <div class="letter-paper-inner p-6 sm:p-9">
+          <h2 id="journalModalTitle" tabindex="-1" class="font-serif-editorial text-3xl font-bold text-[#581c87] mb-2">
+            Aralık Anı Defterim
+          </h2>
+          <p class="text-xs text-[#241332] opacity-80 mb-5">
+            Yazdığın tüm cevaplar hem tarayıcıda hem yerel veritabanında otomatik yedeklenir. İstersen tek tıkla kopyalayabilir veya yedek dosyası indirebilirsin.
+          </p>
+
+          <div id="journalEntriesList" class="space-y-4 mb-6"></div>
+
+          <div class="pt-4 border-t border-[#581c87]/15 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="exportBackupBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-[#581c87]/30 text-[#581c87] text-xs font-semibold hover:bg-[#581c87]/10 transition-colors cursor-pointer"
+              >
+                Yedek İndir
+              </button>
+              <label
+                for="importBackupInput"
+                class="px-3.5 py-2 rounded-xl border border-[#581c87]/30 text-[#581c87] text-xs font-semibold hover:bg-[#581c87]/10 transition-colors cursor-pointer"
+              >
+                Yedekten Yükle
+              </label>
+              <input id="importBackupInput" type="file" accept="application/json,.json" class="sr-only" />
+            </div>
+            <button
+              id="copyAllMemoriesBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-[#581c87] text-white text-xs font-semibold hover:bg-[#6b21a8] transition-colors cursor-pointer"
+            >
+              Tümünü Kopyala
+            </button>
           </div>
         </div>
       </article>
@@ -712,7 +1051,7 @@
           type: 'mektup',
           title: 'Hoş Geldin Sevgilim',
           message:
-            "Hoş geldin sevgilim. advent calendar almadım ama onu webe taşıdım; her sabah saat 08:00'de senin için küçük bir zarf açılacak. Bazı günler sadece sana yazılmış birkaç satır, bazı günler ortak anılarımızdan bir soru, bazı günler ise şifresini çözdüğünde gerçek bir hediyeye ulaşacağın küçük ipuçları çıkacak. seni seviyorum"
+            "Hoş geldin sevgilim. Advent calendar almadım ama onu webe taşıdım; her sabah saat 08:00'de senin için küçük bir zarf açılacak. Bazı günler sadece sana yazılmış birkaç satır, bazı günler ortak anılarımızdan bir soru, bazı günler ise şifresini çözdüğünde gerçek bir hediyeye ulaşacağın küçük ipuçları çıkacak. Seni seviyorum."
         },
         {
           day: 2,
@@ -731,7 +1070,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Bazen gün ne kadar yorucu geçerse geçsin, akşam seninle iki kelime konuşmak bütün ağırlığı alıyor. Bugün bunu özellikle hatırlamanı istedim.'
+            'Bazen gün ne kadar yorucu geçerse geçsin, sana dönüp baktığımda hiçbir şeyim kalmıyor. Bugün bunu özellikle hatırlamanı istedim.'
         },
         {
           day: 4,
@@ -745,21 +1084,21 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Seninle en sıradan işler bile keyifli oluyor; yan yana yürümek, hiçbir şey yapmadan oturmak, rastgele bir şeye gülmek. İyi ki hayatımdasın.'
+            'Seninle basit işler bile çok keyifli oluyor; yan yana yürümek, hiçbir şey yapmadan oturmak, rastgele bir şeye gülmek. İyi ki hayatımdasın sevgilim.'
         },
         {
           day: 6,
-          type: 'surpriz',
-          title: 'Mini Sürpriz',
+          type: 'mektup',
+          title: 'Küçük Not',
           message:
-            'Bugünün küçük görevi: Akşam telefonu bir saatliğine sessize alıp hiçbir şeye yetişmeye çalışmadan sadece yan yana vakit geçiriyoruz.'
+            'Bundan tam 30 gün önce LÖSEV sergisine gitmişiz. Zaman seninleyken çok hızlı geçiyor, geçen bütün zamanım seninle olsun sevgilim.'
         },
         {
           day: 7,
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Yeni bir haftaya başlarken ufak bir hatırlatma: Her şeye yetişmek zorunda değilsin, yorulduğunda durup nefes alabilirsin. Ben her zaman yanındayım.'
+            'Yeni bir haftadan merhaba. Yarın ikinci hediyemi vereceğim, çok heyecanlıyım, seni çok seviyorum.'
         },
         {
           day: 8,
@@ -767,6 +1106,7 @@
           giftName: '💌 Mini Aşk Posta Kutusu',
           password: 'mektup',
           clue: 'Zarfın içine konulup sevdiklerine gönderilen şey.',
+          // TODO: Posta kutusunun gerçek saklandığı yeri yaz (ör. "Çalışma masanın sağ çekmecesinde...")
           hidingSpot:
             'İçinde sadece sana özel hazırlanmış küçük notların olduğu mini posta kutun seni bekliyor.',
           title: 'Sana Özel Posta',
@@ -785,7 +1125,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Gülüşünün bir ortamın havasını tek saniyede nasıl değiştirdiğini muhtemelen sen bile fark etmiyorsun. Bugün bol bol gülümse.'
+            'Gülüşünün ruh halimi bir saniyede nasıl değiştirdiğini muhtemelen sen bile fark etmiyorsun. Gülümsemen eksik olmasın sevgilim. Aynı şu an olduğu gibi :)'
         },
         {
           day: 11,
@@ -799,7 +1139,7 @@
           type: 'surpriz',
           title: 'Mini Sürpriz',
           message:
-            'Bugün tamamen senin seçimin: Hangi filmi, diziyi ya da videoyu açmak istiyorsan itirazsız onu izliyoruz.'
+            'Bugün tamamen senin seçimin: Ne yapmak istersen anında onu yapıyoruz.'
         },
         {
           day: 13,
@@ -813,7 +1153,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Hafta başı biraz sert esebilir ama merak etme, yarın sabah seni bekleyen tatlı bir sürpriz var. Bugünlük sadece kendine iyi bak.'
+            'Yine bir pazartesi ve yarın sabah seni bekleyen tatlı bir sürpriz. Umarım beğenirsin, seni seviyorum.'
         },
         {
           day: 15,
@@ -821,6 +1161,7 @@
           giftName: '🌸 El Yapımı Çiçek',
           password: 'lotus',
           clue: 'Bu takvimdeki her günün üstünde açan lotus çiçeği.',
+          // TODO: El yapımı çiçeğin gerçek saklandığı yeri yaz
           hidingSpot:
             "Hiç solmasın, her baktığında bu Aralık'ı hatırlatsın diye senin için el yapımı bir çiçek hazırladım.",
           title: 'Hiç Solmayacak Bir Çiçek',
@@ -832,7 +1173,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Ayın tam ortasındayız. Seninle paylaştığım her küçük detay, her kahkaha benim için düşündüğünden çok daha değerli.'
+            "Bundan 2 ay önce Bilimfest'e gitmişiz, ne kadar da hızlı geçmiş değil mi? Sanki dün gibi."
         },
         {
           day: 17,
@@ -846,7 +1187,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Cuma geldi. Bu hafta elinden gelenin en iyisini yaptın, şimdi omuzlarını biraz gevşetme ve haftanın yorgunluğunu bırakma zamanı.'
+            'Cuma geldi. Yarın erken kalkmak zorunda değiliz, o zaman Bİ ANDA BOZÜYÜK MÜ PEKİ?'
         },
         {
           day: 19,
@@ -860,21 +1201,21 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Kışın en güzel yanı soğuk havaya rağmen insanın içini ısıtan birinin olması. Sen benim o sıcaklığımsın Azra.'
+            'Kışın en güzel yanı soğuk havaya rağmen insanın içini ısıtan birinin olması. Sen benim kalbimi ısıtansın sevgilim.'
         },
         {
           day: 21,
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Yılın en uzun gecesi. Karanlık ne kadar uzun sürerse sürsün, yanında güvendiğin biri olunca her gece daha huzurlu geçiyor.'
+            'Yılın en uzun gecesi. Karanlık ne kadar uzun sürerse sürsün, yanında güvendiğin biri olunca her gece daha güzel geçiyor.'
         },
         {
           day: 22,
           type: 'ani',
           title: 'Anı & Soru',
           message:
-            'Önümüzdeki yıl birlikte gitmek istediğin bir şehir ya da yer yaz. İlk fırsatta rotayı oraya çevirelim.'
+            'Önümüzdeki yıl birlikte gitmek istediğin bir yeri yaz. İlk fırsatta rotayı oraya çevirelim.'
         },
         {
           day: 23,
@@ -882,6 +1223,7 @@
           giftName: '💍 El Yapımı Takı Kutusu',
           password: 'taki',
           clue: 'Yüzük, kolye ve küpelerin ortak adı.',
+          // TODO: Takı kutusunun gerçek saklandığı yeri yaz
           hidingSpot:
             'En sevdiğin parçalarını özenle saklaman için el yapımı takı kutun hazır.',
           title: 'Özel Parçalar İçin',
@@ -893,14 +1235,14 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Yılın son haftasına girerken şunu bilmeni istiyorum: Bu yılın bana verdiği en güzel şey, seninle kurduğumuz bu bağ.'
+            'Yılın son haftasına girerken şunu bilmeni istiyorum: Bu yılın bana verdiği en güzel şey sensin sevgilim.'
         },
         {
           day: 25,
-          type: 'surpriz',
-          title: 'Mini Sürpriz',
+          type: 'mektup',
+          title: 'Küçük Not',
           message:
-            'Bugün hiçbir plan yapmıyoruz; sadece müzik açıp uzun uzun sohbet ettiğimiz sakin bir akşam olsun.'
+            '1 ay önce bugün ayakkabı bakmaya gitmişiz, ne kadar hızlı geçiyor zaman.'
         },
         {
           day: 26,
@@ -921,7 +1263,7 @@
           type: 'mektup',
           title: 'Küçük Not',
           message:
-            'Son düzlüğe girdik. Yarın sabah bu takvimin son fiziksel sürprizi seni bekliyor olacak, hazırlıklı ol.'
+            'Son düzlüğe girdik. Yarın sabah bu takvimin son fiziksel sürprizi seni bekliyor olacak, hazırlıklı ol. Seni seviyorum.'
         },
         {
           day: 29,
@@ -929,6 +1271,7 @@
           giftName: '📸 Fotoğraflardan Akordiyon Albüm',
           password: 'album',
           clue: 'En güzel fotoğrafların bir arada saklandığı hatıra defteri.',
+          // TODO: Akordiyon albümün gerçek saklandığı yeri yaz
           hidingSpot:
             'Birlikte biriktirdiğimiz anları elinde tutabilmen için fotoğraflarımızdan oluşan akordiyon albümün seni bekliyor.',
           title: 'Anılarımız Elinde',
@@ -947,7 +1290,7 @@
           type: 'final',
           title: 'Büyük Final Mektubu',
           message:
-            '31 gün boyunca her sabah bir zarf açtın ve birlikte koca bir ayı geride bıraktık. Bu takvim sadece küçük bir bahaneydi; asıl mesele her gün sana ne kadar değer verdiğimi hissettirebilmekti. Yeni yılda da el ele, bol kahkahalı, huzurlu ve birbirimize hep böyle yakın olalım. İyi ki varsın Azra, yeni yılımız kutlu olsun.'
+            '31 gün boyunca her sabah bir zarf açtın ve birlikte koca bir ayı geride bıraktık. Bu takvim sadece küçük bir bahaneydi; asıl mesele her gün seni ne kadar sevdiğimi hissettirebilmekti, umarım yapabilmişimdir. Yeni yılda da el ele, bol kahkahalı, aşk dolu ve birbirimize hep böyle yakın olalım. İyi ki varsın sevgilim, iyi ki sevmişim seni, yeni yılımız kutlu olsun.'
         }
       ];
 
@@ -1003,13 +1346,27 @@
       }
 
       /* ==========================================================================
-         3. DURUM YÖNETİMİ (localStorage)
+         3. MERKEZİ YAPILANDIRMA VE ÇİFT KALICI DEPOLAMA (localStorage + IndexedDB)
          ========================================================================== */
-      const KEYS = {
-        opened: 'azra_advent_2026_opened',
-        found: 'azra_advent_2026_found',
-        unlocked: 'azra_advent_2026_unlocked',
-        answers: 'azra_advent_2026_answers'
+      const CONFIG = {
+        accessPassword: 'azra',
+        year: 2026,
+        month: 12,
+        unlockHour: '08:00:00',
+        tzOffset: '+03:00',
+        spotPlaceholder: 'Şifreyi çözdüğünde bu satırlar netleşecek ve seni doğrudan hediyene götürecek.',
+        keys: {
+          auth: 'azra_advent_2026_auth',
+          opened: 'azra_advent_2026_opened',
+          found: 'azra_advent_2026_found',
+          unlocked: 'azra_advent_2026_unlocked',
+          answers: 'azra_advent_2026_answers'
+        },
+        idb: {
+          name: 'azra_advent_2026_db',
+          store: 'state',
+          recordKey: 'backup_v1'
+        }
       };
 
       function readJson(key, fallback) {
@@ -1025,19 +1382,130 @@
         try {
           localStorage.setItem(key, JSON.stringify(val));
         } catch {
-          // Depolama erişilemezse sessizce geç
+          // Depolama erişilemezse (gizli sekme vb.) sessizce geç
         }
       }
 
+      function sanitizeDayList(value) {
+        return Array.isArray(value)
+          ? Array.from(new Set(value.filter((n) => Number.isInteger(n) && n >= 1 && n <= 31)))
+          : [];
+      }
+
+      function sanitizeMemories(value) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+        const clean = {};
+        Object.keys(value).forEach((k) => {
+          const day = Number(k);
+          if (Number.isInteger(day) && day >= 1 && day <= 31 && typeof value[k] === 'string' && value[k].trim()) {
+            clean[day] = value[k];
+          }
+        });
+        return clean;
+      }
+
       const state = {
-        opened: readJson(KEYS.opened, []),
-        foundGifts: readJson(KEYS.found, []),
-        unlockedGifts: readJson(KEYS.unlocked, []),
-        memories: readJson(KEYS.answers, {})
+        opened: sanitizeDayList(readJson(CONFIG.keys.opened, [])),
+        foundGifts: sanitizeDayList(readJson(CONFIG.keys.found, [])),
+        unlockedGifts: sanitizeDayList(readJson(CONFIG.keys.unlocked, [])),
+        memories: sanitizeMemories(readJson(CONFIG.keys.answers, {}))
       };
 
+      /* IndexedDB yedeklemesi: tarayıcı localStorage'ı temizlese bile notlar ve ilerleme korunur */
+      function openBackupDb() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          try {
+            const req = indexedDB.open(CONFIG.idb.name, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(CONFIG.idb.store)) {
+                db.createObjectStore(CONFIG.idb.store);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function persistAllState() {
+        writeJson(CONFIG.keys.opened, state.opened);
+        writeJson(CONFIG.keys.found, state.foundGifts);
+        writeJson(CONFIG.keys.unlocked, state.unlockedGifts);
+        writeJson(CONFIG.keys.answers, state.memories);
+
+        const db = await openBackupDb();
+        if (!db) return;
+        try {
+          const tx = db.transaction(CONFIG.idb.store, 'readwrite');
+          tx.objectStore(CONFIG.idb.store).put(
+            {
+              opened: state.opened,
+              foundGifts: state.foundGifts,
+              unlockedGifts: state.unlockedGifts,
+              memories: state.memories,
+              updatedAt: Date.now()
+            },
+            CONFIG.idb.recordKey
+          );
+        } catch {
+          // IndexedDB yazma hatasını sessizce geç
+        }
+      }
+
+      async function hydrateFromIndexedDB() {
+        const db = await openBackupDb();
+        if (!db) return;
+        try {
+          const backup = await new Promise((resolve) => {
+            const tx = db.transaction(CONFIG.idb.store, 'readonly');
+            const req = tx.objectStore(CONFIG.idb.store).get(CONFIG.idb.recordKey);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+          if (!backup) return;
+
+          let changed = false;
+          const mergedOpened = sanitizeDayList([...state.opened, ...(backup.opened || [])]);
+          const mergedFound = sanitizeDayList([...state.foundGifts, ...(backup.foundGifts || [])]);
+          const mergedUnlocked = sanitizeDayList([...state.unlockedGifts, ...(backup.unlockedGifts || [])]);
+          const mergedMemories = { ...sanitizeMemories(backup.memories), ...state.memories };
+
+          if (mergedOpened.length !== state.opened.length) { state.opened = mergedOpened; changed = true; }
+          if (mergedFound.length !== state.foundGifts.length) { state.foundGifts = mergedFound; changed = true; }
+          if (mergedUnlocked.length !== state.unlockedGifts.length) { state.unlockedGifts = mergedUnlocked; changed = true; }
+          if (Object.keys(mergedMemories).length !== Object.keys(state.memories).length) {
+            state.memories = mergedMemories;
+            changed = true;
+          }
+
+          if (changed) {
+            persistAllState();
+            updateStats();
+            renderCalendar();
+          }
+        } catch {
+          // Sessizce geç
+        }
+      }
+
+      function haptic(ms) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch {}
+        }
+      }
+
       let activeModalDay = null;
+      let journalOpen = false;
+      let lastFocusedDay = null;
       let toastTimer = null;
+      let sealTimer = null;
+      let autoSaveTimer = null;
+      let countdownTimer = null;
+      let confettiFrame = null;
       let lastUnlockedCount = -1;
 
       function getDayData(dayNum) {
@@ -1045,46 +1513,104 @@
       }
 
       /* ==========================================================================
-         4. HER SABAH 08:00 (+03:00 TÜRKİYE SAATİ) KİLİT MANTIĞI VE CANLI GERİ SAYIM
+         4. ZAMAN: SUNUCU SAATİ SENKRONU + HER SABAH 08:00 (+03:00) KİLİT MANTIĞI
          ========================================================================== */
+      let serverOffsetMs = 0;
+
+      function now() {
+        return Date.now() + serverOffsetMs;
+      }
+
+      async function syncServerTime() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        try {
+          const t0 = Date.now();
+          const res = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+          const t1 = Date.now();
+          const header = res.headers.get('date');
+          if (!header) return;
+          const serverMs = Date.parse(header);
+          if (Number.isNaN(serverMs)) return;
+          const offset = serverMs + (t1 - t0) / 2 - t1;
+          serverOffsetMs = Math.abs(offset) > 3000 ? offset : 0;
+          updateCountdown();
+        } catch {
+          // Ağ yoksa cihaz saatiyle devam
+        }
+      }
+
       function getUnlockDateForDay(day) {
-        return new Date(`2026-12-${String(day).padStart(2, '0')}T08:00:00+03:00`);
+        const m = String(CONFIG.month).padStart(2, '0');
+        const d = String(day).padStart(2, '0');
+        return new Date(`${CONFIG.year}-${m}-${d}T${CONFIG.unlockHour}${CONFIG.tzOffset}`);
       }
 
       function isDayUnlocked(day) {
-        return Date.now() >= getUnlockDateForDay(day).getTime();
+        return now() >= getUnlockDateForDay(day).getTime();
+      }
+
+      function getUnlockedDays() {
+        return DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
+      }
+
+      function getTodayDay() {
+        const unlocked = getUnlockedDays();
+        if (!unlocked.length) return null;
+        const last = unlocked[unlocked.length - 1];
+        const end = getUnlockDateForDay(last).getTime() + 86400000;
+        return now() < end ? last : null;
       }
 
       function getNextLockedDay() {
-        const now = Date.now();
+        const current = now();
         for (let d = 1; d <= 31; d++) {
           const target = getUnlockDateForDay(d);
-          if (now < target.getTime()) {
+          if (current < target.getTime()) {
             return { day: d, target };
           }
         }
         return null;
       }
 
+      function updateTodayShortcut() {
+        const btn = document.getElementById('openTodayBtn');
+        const todayDay = getTodayDay();
+        if (todayDay !== null) {
+          btn.classList.remove('hidden');
+          const opened = state.opened.includes(todayDay);
+          btn.querySelector('span').textContent = opened
+            ? `${todayDay} Aralık Zarfını Oku`
+            : `${todayDay} Aralık Zarfını Aç`;
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+
       function updateCountdown() {
         const labelEl = document.getElementById('countdownLabel');
         const valueEl = document.getElementById('countdownValue');
 
-        const unlockedCount = DAYS.filter((d) => isDayUnlocked(d.day)).length;
+        const unlockedCount = getUnlockedDays().length;
         if (lastUnlockedCount !== -1 && unlockedCount !== lastUnlockedCount) {
           renderCalendar();
+          updateStats();
           if (activeModalDay !== null) updateModalNavigation();
         }
         lastUnlockedCount = unlockedCount;
+        updateTodayShortcut();
 
         const next = getNextLockedDay();
         if (!next) {
           labelEl.textContent = 'Aralık Takvimi';
           valueEl.textContent = 'Tüm 31 Zarf Açık';
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
           return;
         }
 
-        const diff = Math.max(0, next.target.getTime() - Date.now());
+        const diff = Math.max(0, next.target.getTime() - now());
         const days = Math.floor(diff / 86400000);
         const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
         const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
@@ -1111,84 +1637,87 @@
       }
 
       function getLotusSvg(sizeClass) {
-        return `
-          <svg class="lotus-svg ${sizeClass}" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M58 68 C40 65 21 57 12 49 C24 44 43 49 58 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M62 68 C80 65 99 57 108 49 C96 44 77 49 62 62 Z" fill="#396e32" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 70 C45 78 24 74 15 62 C29 56 47 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 70 C75 78 96 74 105 62 C91 56 73 59 60 67 Z" fill="#4e8c45" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M46 69 Q60 73 74 69" stroke="#2d5727" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-            <path d="M45 58 C31 48 24 35 23 24 C34 26 44 35 51 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M75 58 C89 48 96 35 97 24 C86 26 76 35 69 50 Z" fill="#ba8af5" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M54 56 C38 45 32 30 35 15 C46 19 55 31 58 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M66 56 C82 45 88 30 85 15 C74 19 65 31 62 48 Z" fill="#c497f8" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 8 C49 20 47 38 60 56 C73 38 71 20 60 8 Z" fill="#cfa8fa" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M58 68 C37 68 20 54 16 36 C33 36 48 47 58 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M62 68 C83 68 100 54 104 36 C87 36 72 47 62 64 Z" fill="#d8b4fe" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 27 C47 37 46 54 60 68 C74 54 73 37 60 27 Z" fill="#e2c8ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 69 C48 67 42 57 44 45 C53 49 58 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="M60 69 C72 67 78 57 76 45 C67 49 62 58 60 69 Z" fill="#ebd7ff" stroke="#1C1524" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-          </svg>`;
+        return `<svg class="lotus-svg ${sizeClass}" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><use href="#lotus-symbol"></use></svg>`;
       }
 
       /* ==========================================================================
          6. TAKVİM IZGARASI VE İLERLEME
          ========================================================================== */
       function updateStats() {
-        const openedCount = state.opened.length;
+        const openedCount = state.opened.filter((d) => isDayUnlocked(d)).length;
         document.getElementById('progressText').textContent = `${openedCount} / 31`;
         document.getElementById('progressBar').style.width = `${(openedCount / 31) * 100}%`;
+
+        const memCount = Object.keys(state.memories).filter((k) => state.memories[k] && state.memories[k].trim()).length;
+        const badge = document.getElementById('journalCountBadge');
+        if (badge) badge.textContent = `(${memCount})`;
+        updateTodayShortcut();
+      }
+
+      function getCardAriaLabel(item, unlocked, opened, isToday) {
+        const prefix = `${item.day} Aralık${isToday ? ', bugünün zarfı' : ''}`;
+        if (!unlocked) return `${prefix}: kilitli, ${item.day} Aralık saat 08:00'de açılır`;
+        if (opened) return `${prefix}: açıldı, ${item.title}`;
+        return `${prefix}: zarfı aç`;
       }
 
       function renderCalendar() {
         const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = '';
+        const todayDay = getTodayDay();
+        const fragment = document.createDocumentFragment();
 
         DAYS.forEach((item) => {
           const unlocked = isDayUnlocked(item.day);
-          const opened = state.opened.includes(item.day);
+          const opened = unlocked && state.opened.includes(item.day);
           const isGift = item.type === 'hediye';
+          const isGiftUnlocked = state.unlockedGifts.includes(item.day);
           const isFound = state.foundGifts.includes(item.day);
+          const hasNote = item.type === 'ani' && Boolean(state.memories[item.day] && state.memories[item.day].trim());
           const isFinale = item.day === 31 || item.type === 'final';
+          const isToday = item.day === todayDay;
 
           const card = document.createElement('button');
           card.type = 'button';
           card.dataset.day = String(item.day);
+          card.setAttribute('aria-label', getCardAriaLabel(item, unlocked, opened, isToday));
 
           const classes = [
             'day-card text-left p-4 sm:p-5 flex flex-col justify-between min-h-[168px] sm:min-h-[182px] cursor-pointer',
             unlocked ? 'is-unlocked' : 'is-locked',
             opened ? 'is-opened' : '',
-            isFinale ? 'is-finale col-span-2' : ''
+            isToday ? 'is-today' : '',
+            isFinale ? 'is-finale col-span-full' : ''
           ];
           card.className = classes.filter(Boolean).join(' ');
 
+          const lotusSize = isFinale ? 'w-20 h-14 sm:w-24 sm:h-16' : 'w-16 h-12 sm:w-20 sm:h-14';
           let lotusCenter = '';
           if (!unlocked) {
             lotusCenter = `
-              <span class="lotus-card-wrap lotus-state-locked" title="Kilitli — ${item.day} Aralık saat 08:00'de açılır">
-                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
+              <span class="lotus-card-wrap lotus-state-locked">
+                ${getLotusSvg(lotusSize)}
                 <span class="lotus-lock-mini">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 </span>
               </span>`;
           } else if (!opened) {
-            lotusCenter = `
-              <span class="lotus-card-wrap lotus-state-unlocked" title="Zarfı Aç">
-                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
-              </span>`;
+            lotusCenter = `<span class="lotus-card-wrap lotus-state-unlocked">${getLotusSvg(lotusSize)}</span>`;
           } else {
-            lotusCenter = `
-              <span class="lotus-card-wrap lotus-state-opened" title="Açıldı">
-                ${getLotusSvg('w-16 h-12 sm:w-20 sm:h-14')}
-              </span>`;
+            lotusCenter = `<span class="lotus-card-wrap lotus-state-opened">${getLotusSvg(lotusSize)}</span>`;
           }
 
-          const topRightMeta = `
-            <div class="flex items-center gap-1.5">
-              ${isGift && isFound ? '<span class="card-found-stamp px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">BULUNDU ✓</span>' : ''}
-              ${opened && !(isGift && isFound) ? '<span class="text-[10px] text-[#d8b4fe]/80 font-medium">Açıldı</span>' : ''}
-            </div>`;
+          let statusBadge = '';
+          if (isToday) {
+            statusBadge = '<span class="today-badge px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">BUGÜN</span>';
+          } else if (isGift && isFound) {
+            statusBadge = '<span class="card-found-stamp px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">BULUNDU ✓</span>';
+          } else if (isGift && isGiftUnlocked) {
+            statusBadge = '<span class="card-key-badge px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">ŞİFRE AÇILDI</span>';
+          } else if (hasNote) {
+            statusBadge = '<span class="card-note-badge px-1.5 py-0.5 rounded text-[9px] font-bold leading-none">NOT ✓</span>';
+          } else if (opened) {
+            statusBadge = '<span class="text-[10px] text-[#d8b4fe]/80 font-medium">Açıldı</span>';
+          }
 
           const bottomText = !unlocked
             ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • 08:00</p>`
@@ -1206,7 +1735,7 @@
                   isFinale ? 'text-[#e9c993]' : 'text-[#bda4d9]/80'
                 }">Ara</span>
               </div>
-              ${topRightMeta}
+              <div class="flex items-center gap-1.5">${statusBadge}</div>
             </div>
             <div class="my-2.5 flex items-center justify-center w-full">
               ${lotusCenter}
@@ -1217,13 +1746,14 @@
             </div>
           `;
 
-          card.addEventListener('click', () => handleDayClick(item.day, card));
-          grid.appendChild(card);
+          fragment.appendChild(card);
         });
+
+        grid.replaceChildren(fragment);
       }
 
       /* ==========================================================================
-         7. MODAL VE ŞİFRELİ SAKLI HEDİYE AKIŞI
+         7. MODAL, ODAK YÖNETİMİ, ANI DEFTERİ VE ŞİFRELİ SAKLI HEDİYE AKIŞI
          ========================================================================== */
       function handleDayClick(day, cardEl) {
         if (!isDayUnlocked(day)) {
@@ -1236,41 +1766,101 @@
         openModal(day);
       }
 
+      function cancelPendingSeal() {
+        if (sealTimer) {
+          clearTimeout(sealTimer);
+          sealTimer = null;
+        }
+      }
+
+      function trapFocusIn(container, e) {
+        const focusables = Array.from(
+          container.querySelectorAll('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!focusables.length) return;
+
+        e.preventDefault();
+        const active = document.activeElement;
+        const lastIdx = focusables.length - 1;
+        let nextIdx;
+
+        if (!container.contains(active)) {
+          nextIdx = e.shiftKey ? lastIdx : 0;
+        } else {
+          const idx = focusables.indexOf(active);
+          if (idx !== -1) {
+            nextIdx = e.shiftKey ? (idx === 0 ? lastIdx : idx - 1) : (idx === lastIdx ? 0 : idx + 1);
+          } else {
+            const after = focusables.findIndex(
+              (el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+            );
+            nextIdx = e.shiftKey ? (after <= 0 ? lastIdx : after - 1) : (after === -1 ? 0 : after);
+          }
+        }
+        focusables[nextIdx].focus();
+      }
+
       function openModal(day) {
-        activeModalDay = day;
+        if (!isDayUnlocked(day)) return;
+        cancelPendingSeal();
+
         const modal = document.getElementById('dayModal');
         const sealedView = document.getElementById('sealedView');
         const letterView = document.getElementById('letterView');
+        const sealBtn = document.getElementById('breakSealBtn');
+        const isFirstOpen = modal.classList.contains('hidden');
         const alreadyOpened = state.opened.includes(day);
 
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        activeModalDay = day;
+        lastFocusedDay = day;
+
+        if (isFirstOpen) {
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          document.getElementById('appShell').inert = true;
+        }
         updateModalNavigation();
 
         if (!alreadyOpened) {
           document.getElementById('sealedDateLabel').textContent = `${day} ARALIK`;
-          const sealBtn = document.getElementById('breakSealBtn');
           sealBtn.classList.remove('wax-seal-breaking');
           sealedView.classList.remove('hidden');
           letterView.classList.add('hidden');
+          if (isFirstOpen) sealBtn.focus({ preventScroll: true });
         } else {
           sealedView.classList.add('hidden');
           letterView.classList.remove('hidden');
           populateLetter(day);
+          if (isFirstOpen) document.getElementById('modalTitle').focus({ preventScroll: true });
         }
       }
 
       function closeModal() {
+        cancelPendingSeal();
         document.getElementById('dayModal').classList.add('hidden');
         document.body.style.overflow = '';
+        document.getElementById('appShell').inert = false;
         activeModalDay = null;
+
+        if (lastFocusedDay !== null) {
+          const card = document.querySelector(`#calendarGrid [data-day="${lastFocusedDay}"]`);
+          if (card) card.focus({ preventScroll: true });
+        }
       }
 
       function updateModalNavigation() {
-        const unlockedDays = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
+        const unlockedDays = getUnlockedDays();
         const idx = unlockedDays.indexOf(activeModalDay);
         document.getElementById('prevDayBtn').disabled = idx <= 0;
         document.getElementById('nextDayBtn').disabled = idx === -1 || idx >= unlockedDays.length - 1;
+      }
+
+      function navigateModal(step) {
+        if (activeModalDay === null) return;
+        const unlockedDays = getUnlockedDays();
+        const idx = unlockedDays.indexOf(activeModalDay);
+        const target = unlockedDays[idx + step];
+        if (idx !== -1 && target !== undefined) openModal(target);
       }
 
       function populateLetter(day) {
@@ -1282,7 +1872,6 @@
         document.getElementById('modalTitle').textContent = item.title;
         document.getElementById('modalMessage').textContent = item.message;
 
-        // Şifreli Saklı Hediye bölümü
         const giftSec = document.getElementById('giftSection');
         if (item.type === 'hediye') {
           giftSec.classList.remove('hidden');
@@ -1296,7 +1885,6 @@
             clueWrap.classList.add('hidden');
           }
 
-          document.getElementById('giftSpotText').textContent = item.hidingSpot || '';
           document.getElementById('giftPasswordInput').value = '';
           document.getElementById('giftPasswordError').classList.add('hidden');
           updateGiftUI(day);
@@ -1304,20 +1892,18 @@
           giftSec.classList.add('hidden');
         }
 
-        // Anı & Soru bölümü
         const memorySec = document.getElementById('memorySection');
         if (item.type === 'ani') {
           memorySec.classList.remove('hidden');
           document.getElementById('memoryTextarea').value = state.memories[day] || '';
-          document.getElementById('memorySavedStatus').textContent = state.memories[day]
-            ? 'Kaydedildi ✓'
-            : '';
+          document.getElementById('memorySavedStatus').textContent = state.memories[day] ? 'Kaydedildi ✓' : '';
         } else {
           memorySec.classList.add('hidden');
         }
       }
 
       function updateGiftUI(day) {
+        const item = getDayData(day);
         const isUnlocked = state.unlockedGifts.includes(day);
         const isFound = state.foundGifts.includes(day);
 
@@ -1327,11 +1913,15 @@
         const stampEl = document.getElementById('giftFoundStamp');
 
         if (isUnlocked) {
+          spotEl.textContent = item.hidingSpot || '';
+          spotEl.removeAttribute('aria-hidden');
           spotEl.classList.remove('spot-blurred');
           spotEl.classList.add('spot-revealed');
           passForm.classList.add('hidden');
           foundBtn.classList.toggle('hidden', isFound);
         } else {
+          spotEl.textContent = CONFIG.spotPlaceholder;
+          spotEl.setAttribute('aria-hidden', 'true');
           spotEl.classList.add('spot-blurred');
           spotEl.classList.remove('spot-revealed');
           passForm.classList.remove('hidden');
@@ -1341,15 +1931,56 @@
         stampEl.classList.toggle('hidden', !isFound);
       }
 
-      function updateFavoriteUI(day) {
-        const isFav = state.favorites.includes(day);
-        const btn = document.getElementById('favoriteBtn');
-        const icon = document.getElementById('favoriteIcon');
-        const label = document.getElementById('favoriteLabel');
-        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-        icon.setAttribute('fill', isFav ? '#c81d4e' : 'none');
-        icon.setAttribute('stroke', isFav ? '#c81d4e' : 'currentColor');
-        label.textContent = isFav ? 'Favorilerde' : 'Favori';
+      /* Notları güvenli kaydet: boş girdiyle mevcut notu kazara silmez */
+      function saveMemorySafe(day, rawValue) {
+        const val = String(rawValue || '').trim();
+        if (!val) return false;
+        state.memories[day] = val;
+        persistAllState();
+        updateStats();
+        renderCalendar();
+        return true;
+      }
+
+      /* Anı Defterim Modalı */
+      function renderJournalEntries() {
+        const list = document.getElementById('journalEntriesList');
+        const aniDays = DAYS.filter((d) => d.type === 'ani');
+        const answered = aniDays.filter((d) => state.memories[d.day] && state.memories[d.day].trim());
+
+        if (!answered.length) {
+          list.innerHTML =
+            '<p class="text-sm text-[#581c87] opacity-80 text-center py-4">Henüz yazılmış bir anı notu yok. Anı &amp; Soru günleri açıldıkça yazdığın cevaplar burada birikecek.</p>';
+          return;
+        }
+
+        list.innerHTML = answered
+          .map(
+            (d) => `
+          <div class="journal-entry">
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c81d4e] mb-1">${d.day} Aralık</p>
+            <p class="text-xs text-[#581c87] italic mb-2">${escapeHtml(d.message)}</p>
+            <p class="text-sm text-[#241332] whitespace-pre-line leading-relaxed">${escapeHtml(state.memories[d.day])}</p>
+          </div>`
+          )
+          .join('');
+      }
+
+      function openJournalModal() {
+        journalOpen = true;
+        renderJournalEntries();
+        document.getElementById('journalModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('appShell').inert = true;
+        document.getElementById('journalModalTitle').focus({ preventScroll: true });
+      }
+
+      function closeJournalModal() {
+        journalOpen = false;
+        document.getElementById('journalModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        document.getElementById('appShell').inert = false;
+        document.getElementById('openJournalBtn').focus({ preventScroll: true });
       }
 
       /* ==========================================================================
@@ -1359,16 +1990,25 @@
 
       function fireConfetti(isGrandFinale) {
         if (reducedMotion) return;
+        if (confettiFrame) cancelAnimationFrame(confettiFrame);
+
         const canvas = document.getElementById('confettiCanvas');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const colors = ['#c81d4e', '#ba8af5', '#d8b4fe', '#e9c993', '#f5ecff'];
         const count = isGrandFinale ? 130 : 52;
         const pieces = Array.from({ length: count }, () => ({
-          x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
-          y: canvas.height * 0.45,
+          x: w * 0.5 + (Math.random() - 0.5) * 180,
+          y: h * 0.45,
           vx: (Math.random() - 0.5) * (isGrandFinale ? 12.5 : 8),
           vy: -Math.random() * (isGrandFinale ? 12.5 : 8.5) - 3,
           size: Math.random() * 6.5 + 3.5,
@@ -1379,7 +2019,7 @@
         }));
 
         function tick() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.clearRect(0, 0, w, h);
           let alive = false;
           pieces.forEach((p) => {
             p.x += p.vx;
@@ -1399,36 +2039,121 @@
             }
           });
           if (alive) {
-            requestAnimationFrame(tick);
+            confettiFrame = requestAnimationFrame(tick);
           } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiFrame = null;
+            ctx.clearRect(0, 0, w, h);
           }
         }
-        requestAnimationFrame(tick);
+        confettiFrame = requestAnimationFrame(tick);
       }
 
       /* ==========================================================================
-         9. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+         9. OLAY DİNLEYİCİLERİ, GİRİŞ KİLİDİ VE BAŞLATMA
          ========================================================================== */
       function bindEvents() {
+        // Takvim kartları: 31 ayrı dinleyici yerine tek event delegation
+        document.getElementById('calendarGrid').addEventListener('click', (e) => {
+          const card = e.target.closest('button[data-day]');
+          if (!card) return;
+          handleDayClick(Number(card.dataset.day), card);
+        });
+
+        // Üst kısayollar
+        document.getElementById('openTodayBtn').addEventListener('click', () => {
+          const todayDay = getTodayDay();
+          if (todayDay !== null) openModal(todayDay);
+        });
+        document.getElementById('openJournalBtn').addEventListener('click', openJournalModal);
+        document.getElementById('closeJournalBtn').addEventListener('click', closeJournalModal);
+        document.getElementById('journalModal').addEventListener('click', (e) => {
+          if (e.target.id === 'journalModal') closeJournalModal();
+        });
+
+        // Anı Defterim: Tümünü kopyala, Yedek İndir, Yedekten Yükle
+        document.getElementById('copyAllMemoriesBtn').addEventListener('click', async () => {
+          const lines = DAYS.filter((d) => d.type === 'ani' && state.memories[d.day] && state.memories[d.day].trim()).map(
+            (d) => `${d.day} Aralık — ${d.message}\nCevap: ${state.memories[d.day]}`
+          );
+          if (!lines.length) {
+            showToast('Henüz kopyalanacak bir anı notu yok.');
+            return;
+          }
+          const text = lines.join('\n\n---\n\n');
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Tüm anı notların panoya kopyalandı.');
+          } catch {
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+          }
+        });
+
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+          const payload = JSON.stringify(
+            {
+              exportedAt: new Date().toISOString(),
+              opened: state.opened,
+              foundGifts: state.foundGifts,
+              unlockedGifts: state.unlockedGifts,
+              memories: state.memories
+            },
+            null,
+            2
+          );
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'azra-aralik-ani-defteri.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Yedek dosyası indirildi.');
+        });
+
+        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            state.opened = sanitizeDayList([...state.opened, ...(parsed.opened || [])]);
+            state.foundGifts = sanitizeDayList([...state.foundGifts, ...(parsed.foundGifts || [])]);
+            state.unlockedGifts = sanitizeDayList([...state.unlockedGifts, ...(parsed.unlockedGifts || [])]);
+            state.memories = { ...sanitizeMemories(parsed.memories), ...state.memories };
+            persistAllState();
+            updateStats();
+            renderCalendar();
+            renderJournalEntries();
+            showToast('Yedek başarıyla geri yüklendi.');
+          } catch {
+            showToast('Yedek dosyası okunamadı.');
+          }
+        });
+
         // Zarf açma (Lotus dokunuşu)
         document.getElementById('breakSealBtn').addEventListener('click', () => {
-          if (activeModalDay === null) return;
-          const sealBtn = document.getElementById('breakSealBtn');
-          sealBtn.classList.add('wax-seal-breaking');
+          if (activeModalDay === null || sealTimer) return;
+          const day = activeModalDay;
+          haptic(25);
+          document.getElementById('breakSealBtn').classList.add('wax-seal-breaking');
 
-          setTimeout(() => {
-            if (!state.opened.includes(activeModalDay)) {
-              state.opened.push(activeModalDay);
-              writeJson(KEYS.opened, state.opened);
+          sealTimer = setTimeout(() => {
+            sealTimer = null;
+            if (activeModalDay !== day) return;
+
+            if (!state.opened.includes(day)) {
+              state.opened.push(day);
+              persistAllState();
             }
             document.getElementById('sealedView').classList.add('hidden');
             document.getElementById('letterView').classList.remove('hidden');
-            populateLetter(activeModalDay);
+            populateLetter(day);
             updateStats();
             renderCalendar();
-            const dayObj = getDayData(activeModalDay);
-            if (activeModalDay === 31 || dayObj.type === 'final') {
+            document.getElementById('modalTitle').focus({ preventScroll: true });
+
+            const dayObj = getDayData(day);
+            if (day === 31 || dayObj.type === 'final') {
               fireConfetti(true);
             }
           }, reducedMotion ? 10 : 420);
@@ -1446,82 +2171,209 @@
           if (!inputVal.trim()) {
             errEl.textContent = 'Lütfen önce şifreyi yaz.';
             errEl.classList.remove('hidden');
+            inputEl.focus();
             return;
           }
 
           if (normalizePassword(inputVal) === normalizePassword(item.password)) {
             errEl.classList.add('hidden');
+            haptic(30);
             if (!state.unlockedGifts.includes(activeModalDay)) {
               state.unlockedGifts.push(activeModalDay);
-              writeJson(KEYS.unlocked, state.unlockedGifts);
+              persistAllState();
             }
             updateGiftUI(activeModalDay);
+            renderCalendar();
             fireConfetti(false);
             showToast('Şifre doğru! Hediyenin saklandığı yer açıldı.');
+            const foundBtn = document.getElementById('markFoundBtn');
+            if (!foundBtn.classList.contains('hidden')) foundBtn.focus({ preventScroll: true });
           } else {
             errEl.textContent = 'Şifre eşleşmedi, ipucuna bir kez daha göz at.';
             errEl.classList.remove('hidden');
             inputEl.classList.remove('animate-shake');
             void inputEl.offsetWidth;
             inputEl.classList.add('animate-shake');
+            inputEl.select();
           }
         });
 
         // Hediyemi buldum
         document.getElementById('markFoundBtn').addEventListener('click', () => {
           if (activeModalDay === null) return;
+          haptic(35);
           if (!state.foundGifts.includes(activeModalDay)) {
             state.foundGifts.push(activeModalDay);
-            writeJson(KEYS.found, state.foundGifts);
+            persistAllState();
           }
           updateGiftUI(activeModalDay);
           updateStats();
           renderCalendar();
           fireConfetti(false);
           showToast('Harika! Hediyen bulundu olarak mühürlendi.');
+          document.getElementById('modalTitle').focus({ preventScroll: true });
         });
 
-        // Anı notu saklama
+        // Anı notu otomatik kaydetme (yazarken kaybolmasın)
+        document.getElementById('memoryTextarea').addEventListener('input', (e) => {
+          if (activeModalDay === null) return;
+          const day = activeModalDay;
+          const val = e.target.value;
+          const statusEl = document.getElementById('memorySavedStatus');
+          if (!val.trim()) return;
+          statusEl.textContent = 'Kaydediliyor...';
+          if (autoSaveTimer) clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => {
+            if (saveMemorySafe(day, val)) {
+              statusEl.textContent = 'Otomatik kaydedildi ✓';
+            }
+          }, 450);
+        });
+
+        // Anı notu kaydetme butonu (boşsa mevcut notu silmez)
         document.getElementById('saveMemoryBtn').addEventListener('click', () => {
           if (activeModalDay === null) return;
-          const val = document.getElementById('memoryTextarea').value.trim();
-          state.memories[activeModalDay] = val;
-          writeJson(KEYS.answers, state.memories);
-          document.getElementById('memorySavedStatus').textContent = val
-            ? 'Kaydedildi ✓'
-            : 'Not temizlendi.';
-          showToast('Notun güvenle saklandı.');
+          const textarea = document.getElementById('memoryTextarea');
+          const statusEl = document.getElementById('memorySavedStatus');
+          if (saveMemorySafe(activeModalDay, textarea.value)) {
+            statusEl.textContent = 'Güvenle kaydedildi ✓';
+            showToast('Notun kalıcı olarak saklandı.');
+          } else {
+            statusEl.textContent = 'Kaydetmek için önce bir şeyler yaz.';
+            textarea.focus();
+          }
+        });
+
+        // Anı cevabını bana gönder
+        document.getElementById('shareMemoryBtn').addEventListener('click', async () => {
+          if (activeModalDay === null) return;
+          const day = activeModalDay;
+          const textarea = document.getElementById('memoryTextarea');
+          const statusEl = document.getElementById('memorySavedStatus');
+
+          if (!saveMemorySafe(day, textarea.value)) {
+            statusEl.textContent = 'Önce cevabını yaz, sonra gönderebilirsin.';
+            textarea.focus();
+            return;
+          }
+          statusEl.textContent = 'Güvenle kaydedildi ✓';
+
+          const item = getDayData(day);
+          const text = `${day} Aralık — ${item.message}\n\nCevabım: ${state.memories[day]}`;
+
+          if (navigator.share) {
+            try {
+              await navigator.share({ text });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         });
 
         // Modal kapatma & navigasyon
         document.getElementById('closeModalTopBtn').addEventListener('click', closeModal);
-        document.getElementById('closePaperBtn').addEventListener('click', closeModal);
         document.getElementById('dayModal').addEventListener('click', (e) => {
           if (e.target.id === 'dayModal') closeModal();
         });
+        document.getElementById('prevDayBtn').addEventListener('click', () => navigateModal(-1));
+        document.getElementById('nextDayBtn').addEventListener('click', () => navigateModal(1));
+
+        // Klavye kısayolları (Giriş Ekranı + Gün Modalı + Anı Defteri)
         document.addEventListener('keydown', (e) => {
-          if (activeModalDay !== null && e.key === 'Escape') closeModal();
+          const gate = document.getElementById('accessGate');
+          if (!gate.classList.contains('hidden')) {
+            if (e.key === 'Tab') trapFocusIn(gate, e);
+            return;
+          }
+          if (journalOpen) {
+            if (e.key === 'Escape') { e.preventDefault(); closeJournalModal(); }
+            else if (e.key === 'Tab') trapFocusIn(document.getElementById('journalModal'), e);
+            return;
+          }
+          if (activeModalDay === null) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+            return;
+          }
+          if (e.key === 'Tab') {
+            trapFocusIn(document.getElementById('dayModal'), e);
+            return;
+          }
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (e.key === 'ArrowLeft') navigateModal(-1);
+          else if (e.key === 'ArrowRight') navigateModal(1);
         });
 
-        document.getElementById('prevDayBtn').addEventListener('click', () => {
-          const unlocked = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
-          const idx = unlocked.indexOf(activeModalDay);
-          if (idx > 0) openModal(unlocked[idx - 1]);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) updateCountdown();
+        });
+      }
+
+      function initAccessGate() {
+        const gate = document.getElementById('accessGate');
+        const shell = document.getElementById('appShell');
+        const form = document.getElementById('accessGateForm');
+        const input = document.getElementById('accessGateInput');
+        const toggleBtn = document.getElementById('accessGateToggleBtn');
+        const err = document.getElementById('accessGateError');
+
+        toggleBtn.addEventListener('click', () => {
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          toggleBtn.setAttribute('aria-pressed', isPwd ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-label', isPwd ? 'Şifreyi gizle' : 'Şifreyi göster');
         });
 
-        document.getElementById('nextDayBtn').addEventListener('click', () => {
-          const unlocked = DAYS.map((d) => d.day).filter((d) => isDayUnlocked(d));
-          const idx = unlocked.indexOf(activeModalDay);
-          if (idx !== -1 && idx < unlocked.length - 1) openModal(unlocked[idx + 1]);
+        const isAuthorized = readJson(CONFIG.keys.auth, false) === true;
+        if (isAuthorized) {
+          gate.classList.add('hidden');
+          shell.classList.remove('hidden');
+          return;
+        }
+
+        shell.classList.add('hidden');
+        gate.classList.remove('hidden');
+        input.focus({ preventScroll: true });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (normalizePassword(input.value) === normalizePassword(CONFIG.accessPassword)) {
+            writeJson(CONFIG.keys.auth, true);
+            haptic(25);
+            err.classList.add('hidden');
+            shell.classList.remove('hidden');
+            gate.classList.add('is-leaving');
+            setTimeout(() => {
+              gate.classList.add('hidden');
+              gate.classList.remove('is-leaving');
+            }, reducedMotion ? 10 : 360);
+          } else {
+            err.textContent = 'Bu takvim sadece sahibine açılır.';
+            err.classList.remove('hidden');
+            input.classList.remove('animate-shake');
+            void input.offsetWidth;
+            input.classList.add('animate-shake');
+            input.select();
+          }
         });
       }
 
       window.addEventListener('DOMContentLoaded', () => {
-        updateStats();
+        document.getElementById('modalTitle').setAttribute('tabindex', '-1');
+        initAccessGate();
         updateCountdown();
+        updateStats();
         renderCalendar();
         bindEvents();
-        setInterval(updateCountdown, 1000);
+        hydrateFromIndexedDB();
+        if (getNextLockedDay()) {
+          countdownTimer = setInterval(updateCountdown, 1000);
+        }
+        syncServerTime();
       });
     })();
   </script>
