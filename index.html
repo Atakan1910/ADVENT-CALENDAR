@@ -554,6 +554,68 @@
       padding: 1rem 1.1rem;
     }
 
+    /* Zarif Kar Yağışı Katmanı */
+    .snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+      transition: opacity 0.45s ease;
+    }
+
+    .snow-canvas.is-off {
+      opacity: 0;
+    }
+
+    /* Günün Şarkısı Kartı (Mektup İçi) */
+    .song-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(88, 28, 135, 0.18);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.06) 0%, rgba(200, 29, 78, 0.06) 100%);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .song-disc {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 50%, #fdf9f3 0 18%, #c81d4e 19% 36%, #241136 37% 100%);
+      border: 1.5px solid rgba(88, 28, 135, 0.35);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spiral-drift 14s linear infinite;
+    }
+
+    .song-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      background: #581c87;
+      color: #fdf9f3;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .song-play-btn:hover {
+      background: #c81d4e;
+      transform: translateY(-1px);
+    }
+
     /* Mobil GPU & Pil Optimizasyonu */
     @media (max-width: 640px) {
       .spiral-svg-primary,
@@ -629,6 +691,9 @@
       />
     </svg>
   </div>
+
+  <!-- Zarif Kar Yağışı Canvas -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- Konfeti Canvas -->
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50" aria-hidden="true"></canvas>
@@ -744,6 +809,15 @@
           </svg>
           <span>Anı Defterim</span>
           <span id="journalCountBadge" class="tabular-nums opacity-80">(0)</span>
+        </button>
+        <button id="toggleSnowBtn" type="button" class="quick-btn quick-btn-secondary" aria-pressed="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+          </svg>
+          <span id="toggleSnowLabel">Kar: Açık</span>
         </button>
       </div>
     </header>
@@ -951,6 +1025,28 @@
                   </button>
                 </div>
               </div>
+            </div>
+
+            <!-- GÜNÜN ŞARKISI BLOĞU -->
+            <div id="songSection" class="hidden song-card">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="song-disc" aria-hidden="true"></div>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#c81d4e]">Günün Şarkısı</p>
+                  <p id="songTitle" class="font-serif-editorial text-base font-bold text-[#581c87] leading-snug"></p>
+                  <p id="songArtist" class="text-xs text-[#241332] opacity-80"></p>
+                </div>
+              </div>
+              <a
+                id="songLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="song-play-btn"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                <span>Dinle</span>
+              </a>
             </div>
 
             <!-- Alt İmza & Küçük Lotus Detayı -->
@@ -1362,6 +1458,7 @@
         spotPlaceholder: 'Şifreyi çözdüğünde bu satırlar netleşecek ve seni doğrudan hediyene götürecek.',
         keys: {
           auth: 'azra_advent_2026_auth',
+          snow: 'azra_advent_2026_snow',
           opened: 'azra_advent_2026_opened',
           found: 'azra_advent_2026_found',
           unlocked: 'azra_advent_2026_unlocked',
@@ -1905,6 +2002,19 @@
         } else {
           memorySec.classList.add('hidden');
         }
+
+        // Günün Şarkısı bölümü
+        const songSec = document.getElementById('songSection');
+        const song = getSongForDay(day);
+        if (song) {
+          songSec.classList.remove('hidden');
+          document.getElementById('songTitle').textContent = song.title;
+          document.getElementById('songArtist').textContent = song.artist;
+          const url = song.url || `https://open.spotify.com/search/${encodeURIComponent(`${song.title} ${song.artist}`)}`;
+          document.getElementById('songLink').href = url;
+        } else {
+          songSec.classList.add('hidden');
+        }
       }
 
       function updateGiftUI(day) {
@@ -1994,8 +2104,48 @@
         document.getElementById('openJournalBtn').focus({ preventScroll: true });
       }
 
+      /* 31 Günlük "Günün Şarkısı" Listesi (url eklenirse direkt açar, yoksa Spotify'da arar) */
+      const DAILY_SONGS = {
+        1: { title: 'Seni Dert Etmeler', artist: 'Madrigal' },
+        2: { title: 'Senden Daha Güzel', artist: 'Duman' },
+        3: { title: 'Yalnızlık Senfonisi', artist: 'Sezen Aksu' },
+        4: { title: 'Bir Derdim Var', artist: 'Mor ve Ötesi' },
+        5: { title: 'Dinle Beni Bi\'', artist: 'Yüzyüzeyken Konuşuruz' },
+        6: { title: 'Hele Bi Gel', artist: 'Pinhani' },
+        7: { title: 'Öyle Kolaysa', artist: 'Mabel Matiz' },
+        8: { title: 'Mektup', artist: 'Emre Aydın' },
+        9: { title: 'Firuze', artist: 'Sezen Aksu' },
+        10: { title: 'Gülüşün', artist: 'Pinhani' },
+        11: { title: 'Dön Bak Dünyaya', artist: 'Pinhani' },
+        12: { title: 'Aşkın Olayım', artist: 'Simge' },
+        13: { title: 'Koca Yaşlı Şişko Dünya', artist: 'Adamlar' },
+        14: { title: 'Sade', artist: 'Kalben' },
+        15: { title: 'Nilüfer', artist: 'Müslüm Gürses' },
+        16: { title: 'Beni Sen İnandır', artist: 'Pinhani' },
+        17: { title: 'Her Şeyi Yak', artist: 'Duman' },
+        18: { title: 'Yollar', artist: 'Madrigal' },
+        19: { title: 'Bir Fotoğraf', artist: 'Can Ozan' },
+        20: { title: 'Kış Güneşi', artist: 'Tarkan' },
+        21: { title: 'En Uzun Gece', artist: 'Büyük Ev Ablukada' },
+        22: { title: 'Uzaklara', artist: 'Evdeki Saat' },
+        23: { title: 'Beni Çok Sev', artist: 'Tarkan' },
+        24: { title: 'Sarıl Bana', artist: 'Can Ozan' },
+        25: { title: 'Ne Güzel Güldün', artist: 'Pinhani' },
+        26: { title: 'Seninle Olmak Var Ya', artist: 'Metin Özülkü' },
+        27: { title: 'İyi Ki Varsın', artist: 'Dolu Kadehi Ters Tut' },
+        28: { title: 'Aşk', artist: 'Sertab Erener' },
+        29: { title: 'Hatıralar', artist: 'Mirkelam' },
+        30: { title: 'Bu Aşk Fazla Sana', artist: 'Şebnem Ferah' },
+        31: { title: 'Hoş Geldin', artist: 'Koray Avcı' }
+      };
+
+      function getSongForDay(day) {
+        const item = getDayData(day);
+        return (item && item.song) || DAILY_SONGS[day] || null;
+      }
+
       /* ==========================================================================
-         8. KONFETİ (31 ARALIK BÜYÜK FİNAL & HEDİYE BULUNDUĞUNDA)
+         8. KONFETİ VE ZARİF KAR YAĞIŞI
          ========================================================================== */
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2373,9 +2523,114 @@
         });
       }
 
+      /* Zarif Kar Yağışı Motoru (aç/kapa destekli, sekme gizlenince durur) */
+      function initSnowfall() {
+        const canvas = document.getElementById('snowCanvas');
+        const btn = document.getElementById('toggleSnowBtn');
+        const label = document.getElementById('toggleSnowLabel');
+        if (!canvas || !btn) return;
+        const ctx = canvas.getContext('2d');
+
+        const savedPref = readJson(CONFIG.keys.snow, null);
+        let enabled = savedPref !== null ? Boolean(savedPref) : !reducedMotion;
+        let rafId = null;
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+
+        function buildFlakes() {
+          const count = width < 640 ? 28 : 50;
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.1 + 0.8,
+            vy: Math.random() * 0.55 + 0.25,
+            vx: (Math.random() - 0.5) * 0.25,
+            phase: Math.random() * Math.PI * 2,
+            alpha: Math.random() * 0.5 + 0.25,
+            tint: Math.random() > 0.3 ? '#f5ecff' : '#d8b4fe'
+          }));
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          buildFlakes();
+        }
+
+        function step() {
+          if (!enabled || document.hidden) {
+            rafId = null;
+            return;
+          }
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += 0.012;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.phase) * 0.22;
+            if (f.y > height + 6) {
+              f.y = -6;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 6) f.x = -6;
+            else if (f.x < -6) f.x = width + 6;
+
+            ctx.beginPath();
+            ctx.globalAlpha = f.alpha;
+            ctx.fillStyle = f.tint;
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          rafId = requestAnimationFrame(step);
+        }
+
+        function syncSnowUI() {
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+          label.textContent = enabled ? 'Kar: Açık' : 'Kar: Kapalı';
+          canvas.classList.toggle('is-off', !enabled);
+          if (enabled && !document.hidden) {
+            if (!rafId) rafId = requestAnimationFrame(step);
+          } else {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            ctx.clearRect(0, 0, width, height);
+          }
+        }
+
+        btn.addEventListener('click', () => {
+          enabled = !enabled;
+          writeJson(CONFIG.keys.snow, enabled);
+          syncSnowUI();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          } else if (enabled && !rafId) {
+            rafId = requestAnimationFrame(step);
+          }
+        });
+
+        window.addEventListener('resize', resize);
+        resize();
+        syncSnowUI();
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('modalTitle').setAttribute('tabindex', '-1');
         initAccessGate();
+        initSnowfall();
         updateCountdown();
         updateStats();
         renderCalendar();
