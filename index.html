@@ -159,11 +159,73 @@
     /* Gün Kartları */
     .day-card {
       position: relative;
+      overflow: hidden;
       border-radius: 1.25rem;
       background: linear-gradient(155deg, rgba(40, 19, 60, 0.88) 0%, rgba(23, 10, 36, 0.94) 100%);
       border: 1px solid var(--border-subtle);
       backdrop-filter: blur(8px);
       transition: transform 0.3s var(--ease-editorial), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Sağ Üst Köşede Sıkı Beyaz Kar Sıçramış Efekti */
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 74px;
+      height: 74px;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle at 94% 6%, rgba(255, 255, 255, 0.98) 0, rgba(255, 255, 255, 0.92) 4.5px, transparent 6.5px),
+        radial-gradient(circle at 83% 9%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.88) 3.2px, transparent 4.8px),
+        radial-gradient(circle at 92% 19%, rgba(255, 255, 255, 0.94) 0, rgba(255, 255, 255, 0.86) 3.4px, transparent 5px),
+        radial-gradient(circle at 73% 7%, rgba(255, 255, 255, 0.88) 0, rgba(255, 255, 255, 0.8) 2.4px, transparent 3.6px),
+        radial-gradient(circle at 82% 21%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0.82) 2.6px, transparent 4px),
+        radial-gradient(circle at 93% 31%, rgba(255, 255, 255, 0.86) 0, rgba(255, 255, 255, 0.76) 2.5px, transparent 3.8px),
+        radial-gradient(circle at 64% 12%, rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+        radial-gradient(circle at 74% 18%, rgba(255, 255, 255, 0.82) 0, rgba(255, 255, 255, 0.72) 2px, transparent 3.2px),
+        radial-gradient(circle at 85% 33%, rgba(255, 255, 255, 0.78) 0, rgba(255, 255, 255, 0.68) 2px, transparent 3.2px),
+        radial-gradient(circle at 91% 42%, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0.6) 1.8px, transparent 3px),
+        radial-gradient(circle at 68% 27%, rgba(255, 255, 255, 0.68) 0, rgba(255, 255, 255, 0.56) 1.6px, transparent 2.8px),
+        radial-gradient(circle at 56% 9%, rgba(255, 255, 255, 0.66) 0, rgba(255, 255, 255, 0.54) 1.5px, transparent 2.6px),
+        radial-gradient(circle at 77% 39%, rgba(255, 255, 255, 0.58) 0, transparent 2.4px),
+        radial-gradient(circle at 58% 22%, rgba(255, 255, 255, 0.54) 0, transparent 2.2px),
+        radial-gradient(ellipse 72% 62% at 100% 0%, rgba(255, 255, 255, 0.52) 0%, rgba(245, 236, 255, 0.24) 55%, transparent 100%);
+    }
+
+    /* Sol Alt Köşede Sıkı Beyaz Kar Sıçramış Efekti */
+    .day-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 74px;
+      height: 74px;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle at 6% 94%, rgba(255, 255, 255, 0.98) 0, rgba(255, 255, 255, 0.92) 4.5px, transparent 6.5px),
+        radial-gradient(circle at 17% 91%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.88) 3.2px, transparent 4.8px),
+        radial-gradient(circle at 8% 81%, rgba(255, 255, 255, 0.94) 0, rgba(255, 255, 255, 0.86) 3.4px, transparent 5px),
+        radial-gradient(circle at 27% 93%, rgba(255, 255, 255, 0.88) 0, rgba(255, 255, 255, 0.8) 2.4px, transparent 3.6px),
+        radial-gradient(circle at 18% 79%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0.82) 2.6px, transparent 4px),
+        radial-gradient(circle at 7% 69%, rgba(255, 255, 255, 0.86) 0, rgba(255, 255, 255, 0.76) 2.5px, transparent 3.8px),
+        radial-gradient(circle at 36% 88%, rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+        radial-gradient(circle at 26% 82%, rgba(255, 255, 255, 0.82) 0, rgba(255, 255, 255, 0.72) 2px, transparent 3.2px),
+        radial-gradient(circle at 15% 67%, rgba(255, 255, 255, 0.78) 0, rgba(255, 255, 255, 0.68) 2px, transparent 3.2px),
+        radial-gradient(circle at 9% 58%, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0.6) 1.8px, transparent 3px),
+        radial-gradient(circle at 32% 73%, rgba(255, 255, 255, 0.68) 0, rgba(255, 255, 255, 0.56) 1.6px, transparent 2.8px),
+        radial-gradient(circle at 44% 91%, rgba(255, 255, 255, 0.66) 0, rgba(255, 255, 255, 0.54) 1.5px, transparent 2.6px),
+        radial-gradient(circle at 23% 61%, rgba(255, 255, 255, 0.58) 0, transparent 2.4px),
+        radial-gradient(circle at 42% 78%, rgba(255, 255, 255, 0.54) 0, transparent 2.2px),
+        radial-gradient(ellipse 72% 62% at 0% 100%, rgba(255, 255, 255, 0.52) 0%, rgba(245, 236, 255, 0.24) 55%, transparent 100%);
+    }
+
+    .day-card > * {
+      position: relative;
+      z-index: 2;
     }
 
     .day-card.is-unlocked:hover {
@@ -179,96 +241,6 @@
     .day-card.is-finale {
       border-color: rgba(233, 201, 147, 0.45);
       background: linear-gradient(155deg, rgba(58, 20, 64, 0.92) 0%, rgba(28, 11, 41, 0.96) 100%);
-    }
-
-    /* Kartların Üstünde Organik Kar Birikme Efekti */
-    @keyframes snow-pile-grow {
-      0% {
-        opacity: 0.18;
-        transform: scaleY(0.22);
-      }
-      100% {
-        opacity: 0.94;
-        transform: scaleY(1);
-      }
-    }
-
-    .day-card::before {
-      content: '';
-      position: absolute;
-      top: -2px;
-      left: 12px;
-      right: 12px;
-      height: 8px;
-      pointer-events: none;
-      z-index: 2;
-      border-radius: 9999px 9999px 58% 42% / 100% 100% 68% 68%;
-      background:
-        radial-gradient(ellipse 36% 95% at 22% 100%, rgba(253, 249, 243, 0.96) 0%, rgba(235, 224, 255, 0.72) 65%, transparent 100%),
-        radial-gradient(ellipse 42% 100% at 62% 100%, rgba(253, 249, 243, 0.98) 0%, rgba(242, 232, 255, 0.78) 65%, transparent 100%),
-        radial-gradient(ellipse 32% 90% at 86% 100%, rgba(253, 249, 243, 0.92) 0%, rgba(230, 218, 252, 0.65) 65%, transparent 100%),
-        linear-gradient(180deg, rgba(253, 249, 243, 0.92) 0%, rgba(236, 224, 255, 0.55) 65%, rgba(216, 180, 254, 0) 100%);
-      box-shadow: 0 2px 10px rgba(245, 236, 255, 0.28);
-      transform-origin: top center;
-      animation: snow-pile-grow 18s var(--ease-editorial) forwards;
-      transition: opacity 0.45s ease, transform 0.35s var(--ease-editorial);
-    }
-
-    .day-card::after {
-      content: '';
-      position: absolute;
-      top: -1px;
-      left: 20%;
-      width: 24%;
-      height: 5px;
-      pointer-events: none;
-      z-index: 2;
-      border-radius: 9999px 9999px 60% 40%;
-      background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.95) 0%, rgba(245, 236, 255, 0) 100%);
-      opacity: 0.75;
-      transition: opacity 0.45s ease, transform 0.35s ease;
-    }
-
-    /* Kartlar arasında doğal kar tepeciği çeşitliliği */
-    .day-card:nth-child(3n + 1)::before {
-      left: 10px;
-      right: 16px;
-      height: 9px;
-      animation-duration: 15s;
-    }
-
-    .day-card:nth-child(3n + 2)::before {
-      left: 16px;
-      right: 10px;
-      height: 7px;
-      border-radius: 9999px 9999px 40% 60% / 100% 100% 70% 65%;
-      animation-duration: 21s;
-    }
-
-    .day-card:nth-child(3n + 2)::after {
-      left: 56%;
-      width: 22%;
-    }
-
-    .day-card.is-finale::before {
-      left: 24px;
-      right: 24px;
-      height: 10px;
-      box-shadow: 0 2px 14px rgba(233, 201, 147, 0.26);
-    }
-
-    /* Açık karta dokununca/üzerine gelince kar hafifçe silkelenir */
-    .day-card.is-unlocked:hover::before {
-      opacity: 0.65;
-      transform: scaleY(0.76);
-    }
-
-    /* Kar kapatılınca kart üstündeki kar yumuşakça erir */
-    body.snow-off .day-card::before,
-    body.snow-off .day-card::after {
-      opacity: 0 !important;
-      transform: scaleY(0) !important;
-      animation: none;
     }
 
     @keyframes card-shake {
@@ -644,16 +616,16 @@
       padding: 1rem 1.1rem;
     }
 
-    /* Zarif Kar Yağışı Katmanı */
+    /* Zarif Kar Yağışı ve Sıçrama Katmanı */
     .snow-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
-      opacity: 0.85;
-      transition: opacity 0.45s ease;
+      z-index: 20;
+      opacity: 0.9;
+      transition: opacity 0.35s ease;
     }
 
     .snow-canvas.is-off {
@@ -2298,10 +2270,14 @@
          9. OLAY DİNLEYİCİLERİ, GİRİŞ KİLİDİ VE BAŞLATMA
          ========================================================================== */
       function bindEvents() {
-        // Takvim kartları: 31 ayrı dinleyici yerine tek event delegation
+        // Takvim kartları: 31 ayrı dinleyici yerine tek event delegation + kar sıçratma efekti
         document.getElementById('calendarGrid').addEventListener('click', (e) => {
           const card = e.target.closest('button[data-day]');
           if (!card) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX || rect.left + rect.width / 2;
+          const y = e.clientY || rect.top + rect.height / 2;
+          spawnSnowSplash(x, y);
           handleDayClick(Number(card.dataset.day), card);
         });
 
@@ -2608,7 +2584,9 @@
         });
       }
 
-      /* Zarif Kar Yağışı Motoru (aç/kapa destekli, sekme gizlenince durur) */
+      /* Zarif Kar Yağışı + Kutucuklara Kar Sıçratma Motoru */
+      let spawnSnowSplash = () => {};
+
       function initSnowfall() {
         const canvas = document.getElementById('snowCanvas');
         const btn = document.getElementById('toggleSnowBtn');
@@ -2622,9 +2600,10 @@
         let width = 0;
         let height = 0;
         let flakes = [];
+        let splashes = [];
 
         function buildFlakes() {
-          const count = width < 640 ? 28 : 50;
+          const count = width < 640 ? 45 : 80;
           flakes = Array.from({ length: count }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
@@ -2647,30 +2626,99 @@
           buildFlakes();
         }
 
+        function ensureLoop() {
+          if (!rafId && !document.hidden && (enabled || splashes.length > 0)) {
+            canvas.classList.remove('is-off');
+            rafId = requestAnimationFrame(step);
+          }
+        }
+
+        spawnSnowSplash = function (originX, originY) {
+          if (reducedMotion) return;
+          const count = 26;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+            const speed = Math.random() * 4.4 + 1.8;
+            splashes.push({
+              x: originX + (Math.random() - 0.5) * 14,
+              y: originY + (Math.random() - 0.5) * 14,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - Math.random() * 2.4 - 0.8,
+              r: Math.random() * 2.8 + 1.2,
+              life: 1,
+              decay: Math.random() * 0.018 + 0.018,
+              tint: Math.random() > 0.25 ? '#ffffff' : '#e2d0ff',
+              star: Math.random() > 0.65
+            });
+          }
+          ensureLoop();
+        };
+
         function step() {
-          if (!enabled || document.hidden) {
+          if (document.hidden || (!enabled && splashes.length === 0)) {
             rafId = null;
+            if (!enabled) {
+              ctx.clearRect(0, 0, width, height);
+              canvas.classList.add('is-off');
+            }
             return;
           }
-          ctx.clearRect(0, 0, width, height);
-          for (let i = 0; i < flakes.length; i++) {
-            const f = flakes[i];
-            f.phase += 0.012;
-            f.y += f.vy;
-            f.x += f.vx + Math.sin(f.phase) * 0.22;
-            if (f.y > height + 6) {
-              f.y = -6;
-              f.x = Math.random() * width;
-            }
-            if (f.x > width + 6) f.x = -6;
-            else if (f.x < -6) f.x = width + 6;
 
-            ctx.beginPath();
-            ctx.globalAlpha = f.alpha;
-            ctx.fillStyle = f.tint;
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
+          ctx.clearRect(0, 0, width, height);
+
+          if (enabled) {
+            for (let i = 0; i < flakes.length; i++) {
+              const f = flakes[i];
+              f.phase += 0.012;
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(f.phase) * 0.22;
+              if (f.y > height + 6) {
+                f.y = -6;
+                f.x = Math.random() * width;
+              }
+              if (f.x > width + 6) f.x = -6;
+              else if (f.x < -6) f.x = width + 6;
+
+              ctx.beginPath();
+              ctx.globalAlpha = f.alpha;
+              ctx.fillStyle = f.tint;
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
+
+          if (splashes.length > 0) {
+            const nextSplashes = [];
+            for (let i = 0; i < splashes.length; i++) {
+              const p = splashes[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vx *= 0.96;
+              p.vy += 0.14;
+              p.life -= p.decay;
+              if (p.life > 0) {
+                nextSplashes.push(p);
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.tint;
+                if (p.star) {
+                  ctx.strokeStyle = p.tint;
+                  ctx.lineWidth = 1.2;
+                  ctx.beginPath();
+                  ctx.moveTo(p.x - p.r * 1.4, p.y);
+                  ctx.lineTo(p.x + p.r * 1.4, p.y);
+                  ctx.moveTo(p.x, p.y - p.r * 1.4);
+                  ctx.lineTo(p.x, p.y + p.r * 1.4);
+                  ctx.stroke();
+                } else {
+                  ctx.beginPath();
+                  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+            splashes = nextSplashes;
+          }
+
           ctx.globalAlpha = 1;
           rafId = requestAnimationFrame(step);
         }
@@ -2678,11 +2726,11 @@
         function syncSnowUI() {
           btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
           label.textContent = enabled ? 'Kar: Açık' : 'Kar: Kapalı';
-          canvas.classList.toggle('is-off', !enabled);
-          document.body.classList.toggle('snow-off', !enabled);
-          if (enabled && !document.hidden) {
-            if (!rafId) rafId = requestAnimationFrame(step);
-          } else {
+          if (enabled) {
+            canvas.classList.remove('is-off');
+            ensureLoop();
+          } else if (splashes.length === 0) {
+            canvas.classList.add('is-off');
             if (rafId) {
               cancelAnimationFrame(rafId);
               rafId = null;
@@ -2703,8 +2751,8 @@
               cancelAnimationFrame(rafId);
               rafId = null;
             }
-          } else if (enabled && !rafId) {
-            rafId = requestAnimationFrame(step);
+          } else {
+            ensureLoop();
           }
         });
 
