@@ -2166,8 +2166,13 @@
         document.getElementById('openJournalBtn').focus({ preventScroll: true });
       }
 
-      /* 6–31 Aralık "Günün Şarkısı" Listesi (url eklenirse direkt açar, yoksa Spotify'da arar) */
+      /* 31 Günlük "Günün Şarkısı" Listesi (url eklenirse direkt açar, yoksa Spotify'da arar) */
       const DAILY_SONGS = {
+        1: { title: 'Dön Bak Dünyaya', artist: 'Pinhani' },
+        2: { title: 'Ne Güzel Güldün', artist: 'Pinhani' },
+        3: { title: 'Gülümse', artist: 'Sezen Aksu' },
+        4: { title: 'Beni Çok Sev', artist: 'Tarkan' },
+        5: { title: 'Hele Bi Gel', artist: 'Pinhani' },
         6: { title: 'Alla Beni Pulla Beni', artist: 'Barış Manço' },
         7: { title: 'İçinde Aşk Var', artist: 'Sufle' },
         8: { title: 'Fikrimin İnce Gülü', artist: 'Müzeyyen Senar' },
