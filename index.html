@@ -181,6 +181,96 @@
       background: linear-gradient(155deg, rgba(58, 20, 64, 0.92) 0%, rgba(28, 11, 41, 0.96) 100%);
     }
 
+    /* Kartların Üstünde Organik Kar Birikme Efekti */
+    @keyframes snow-pile-grow {
+      0% {
+        opacity: 0.18;
+        transform: scaleY(0.22);
+      }
+      100% {
+        opacity: 0.94;
+        transform: scaleY(1);
+      }
+    }
+
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 12px;
+      right: 12px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 9999px 9999px 58% 42% / 100% 100% 68% 68%;
+      background:
+        radial-gradient(ellipse 36% 95% at 22% 100%, rgba(253, 249, 243, 0.96) 0%, rgba(235, 224, 255, 0.72) 65%, transparent 100%),
+        radial-gradient(ellipse 42% 100% at 62% 100%, rgba(253, 249, 243, 0.98) 0%, rgba(242, 232, 255, 0.78) 65%, transparent 100%),
+        radial-gradient(ellipse 32% 90% at 86% 100%, rgba(253, 249, 243, 0.92) 0%, rgba(230, 218, 252, 0.65) 65%, transparent 100%),
+        linear-gradient(180deg, rgba(253, 249, 243, 0.92) 0%, rgba(236, 224, 255, 0.55) 65%, rgba(216, 180, 254, 0) 100%);
+      box-shadow: 0 2px 10px rgba(245, 236, 255, 0.28);
+      transform-origin: top center;
+      animation: snow-pile-grow 18s var(--ease-editorial) forwards;
+      transition: opacity 0.45s ease, transform 0.35s var(--ease-editorial);
+    }
+
+    .day-card::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 20%;
+      width: 24%;
+      height: 5px;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 9999px 9999px 60% 40%;
+      background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.95) 0%, rgba(245, 236, 255, 0) 100%);
+      opacity: 0.75;
+      transition: opacity 0.45s ease, transform 0.35s ease;
+    }
+
+    /* Kartlar arasında doğal kar tepeciği çeşitliliği */
+    .day-card:nth-child(3n + 1)::before {
+      left: 10px;
+      right: 16px;
+      height: 9px;
+      animation-duration: 15s;
+    }
+
+    .day-card:nth-child(3n + 2)::before {
+      left: 16px;
+      right: 10px;
+      height: 7px;
+      border-radius: 9999px 9999px 40% 60% / 100% 100% 70% 65%;
+      animation-duration: 21s;
+    }
+
+    .day-card:nth-child(3n + 2)::after {
+      left: 56%;
+      width: 22%;
+    }
+
+    .day-card.is-finale::before {
+      left: 24px;
+      right: 24px;
+      height: 10px;
+      box-shadow: 0 2px 14px rgba(233, 201, 147, 0.26);
+    }
+
+    /* Açık karta dokununca/üzerine gelince kar hafifçe silkelenir */
+    .day-card.is-unlocked:hover::before {
+      opacity: 0.65;
+      transform: scaleY(0.76);
+    }
+
+    /* Kar kapatılınca kart üstündeki kar yumuşakça erir */
+    body.snow-off .day-card::before,
+    body.snow-off .day-card::after {
+      opacity: 0 !important;
+      transform: scaleY(0) !important;
+      animation: none;
+    }
+
     @keyframes card-shake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-6px); }
@@ -2589,6 +2679,7 @@
           btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
           label.textContent = enabled ? 'Kar: Açık' : 'Kar: Kapalı';
           canvas.classList.toggle('is-off', !enabled);
+          document.body.classList.toggle('snow-off', !enabled);
           if (enabled && !document.hidden) {
             if (!rafId) rafId = requestAnimationFrame(step);
           } else {
