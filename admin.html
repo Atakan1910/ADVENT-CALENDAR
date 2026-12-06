@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hediye Onay Paneli — Aralık Takvimi</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#14091e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hediye Onay" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2314091e'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-size='56'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-start: #14091e;
+      --bg-end: #221033;
+      --surface: #241136;
+      --surface-hi: #2f1747;
+      --crimson: #c81d4e;
+      --crimson-dark: #9f1239;
+      --lilac: #d8b4fe;
+      --lilac-soft: #f5ecff;
+      --lilac-muted: #bda4d9;
+      --gold: #e9c993;
+      --green: #22c55e;
+      --border: rgba(216, 180, 254, 0.2);
+      --border-strong: rgba(216, 180, 254, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--lilac-soft);
+      background: linear-gradient(155deg, var(--bg-start) 0%, #1b0c29 50%, var(--bg-end) 100%);
+      padding: 1.25rem 1rem 3rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 36rem;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: rgba(36, 17, 54, 0.9);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--lilac);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.9rem;
+      margin: 0 0 0.35rem;
+      color: #fdf9f3;
+    }
+
+    .sub {
+      font-size: 0.84rem;
+      color: var(--lilac-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(40, 19, 60, 0.92), rgba(23, 10, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.15rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .card.is-approved {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fdf9f3;
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .badge-wait {
+      background: rgba(233, 201, 147, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(233, 201, 147, 0.38);
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lilac-muted);
+      margin: 0.8rem 0 0.3rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: rgba(18, 8, 28, 0.86);
+      color: var(--lilac-soft);
+      padding: 0.65rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--crimson);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 4.2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.05rem;
+      border-radius: 0.8rem;
+      border: none;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--crimson), var(--crimson-dark));
+      color: #fdf9f3;
+    }
+
+    .btn-approve {
+      background: linear-gradient(90deg, #16a34a, #15803d);
+      color: #ffffff;
+    }
+
+    .btn-lock {
+      background: rgba(200, 29, 78, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(200, 29, 78, 0.45);
+    }
+
+    .btn-ghost {
+      background: rgba(47, 23, 71, 0.85);
+      color: var(--lilac-soft);
+      border: 1px solid var(--border-strong);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+
+    details {
+      margin-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.7rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--lilac);
+      user-select: none;
+    }
+
+    .help {
+      font-size: 0.76rem;
+      color: var(--lilac-muted);
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      background: #2b1442;
+      border: 1px solid var(--border-strong);
+      color: #fdf9f3;
+      padding: 0.7rem 1.1rem;
+      border-radius: 1rem;
+      font-size: 0.82rem;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill">Yönetici Uygulaması</div>
+      <h1>Hediye Onay Paneli</h1>
+      <p class="sub">
+        Onayladığın hediye günü Azra'nın takviminde anında açılır; şifre koruması aynen aktif kalır.
+      </p>
+    </header>
+
+    <!-- GitHub Token Bağlantı Kartı (Yalnızca bu cihazda saklanır) -->
+    <section id="tokenCard" class="card">
+      <div class="row">
+        <strong style="font-size: 0.9rem; color: #fdf9f3;">GitHub Bağlantısı</strong>
+        <span id="connStatus" class="badge badge-wait">Bağlı Değil</span>
+      </div>
+      <p class="help">
+        Tek seferlik olarak <code>Atakan1910/ADVENT-CALENDAR</code> reposuna <strong>Contents: Read &amp; Write</strong> yetkili bir GitHub Personal Access Token gir. Token yalnızca senin telefonunun/tarayıcının belleğinde saklanır, koda kaydedilmez.
+      </p>
+      <label for="tokenInput">GitHub Token (ghp_... veya github_pat_...)</label>
+      <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_..." />
+      <div class="actions">
+        <button id="saveTokenBtn" type="button" class="btn btn-primary">Bağlan ve Kaydet</button>
+        <button id="clearTokenBtn" type="button" class="btn btn-ghost hidden">Bağlantıyı Kaldır</button>
+        <button id="refreshBtn" type="button" class="btn btn-ghost">Durumu Yenile</button>
+      </div>
+    </section>
+
+    <!-- Hediye Günleri Listesi -->
+    <main id="giftsContainer"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const REPO = 'Atakan1910/ADVENT-CALENDAR';
+      const STATUS_PATH = 'status.json';
+      const TOKEN_KEY = 'azra_admin_gh_token_v1';
+
+      const GIFT_DAYS = [
+        {
+          day: 2,
+          label: '1. Hediye',
+          defaultPassword: 'bagaj',
+          defaultClue: 'Arabanın arkasında, kapak açılınca ortaya çıkan yer.',
+          defaultSpot: 'İlk gerçek sürprizin hazır. Arabanın bagajını açtığında seni bekliyor.',
+          defaultFoundNote: 'Güzelliğine eşlik etsin diye <3'
+        },
+        {
+          day: 8,
+          label: '2. Hediye',
+          defaultPassword: 'mektup',
+          defaultClue: 'Zarfın içine konulup sevdiklerine gönderilen şey.',
+          defaultSpot: 'İkinci sürprizin seni bekliyor.',
+          defaultFoundNote: 'Güzelliğine eşlik etsin diye <3'
+        },
+        {
+          day: 15,
+          label: '3. Hediye',
+          defaultPassword: 'lotus',
+          defaultClue: 'Bu takvimdeki her günün üstünde açan lotus çiçeği.',
+          defaultSpot: 'Üçüncü sürprizin seni bekliyor.',
+          defaultFoundNote: 'Güzelliğine eşlik etsin diye <3'
+        },
+        {
+          day: 23,
+          label: '4. Hediye',
+          defaultPassword: 'taki',
+          defaultClue: 'Yüzük, kolye ve küpelerin ortak adı.',
+          defaultSpot: 'Dördüncü sürprizin seni bekliyor.',
+          defaultFoundNote: 'Güzelliğine eşlik etsin diye <3'
+        },
+        {
+          day: 29,
+          label: '5. Hediye',
+          defaultPassword: 'album',
+          defaultClue: 'En güzel fotoğrafların bir arada saklandığı hatıra defteri.',
+          defaultSpot: 'Son sürprizin seni bekliyor.',
+          defaultFoundNote: 'Güzelliğine eşlik etsin diye <3'
+        }
+      ];
+
+      let currentSha = null;
+      let statusData = { approvedGifts: [2], giftOverrides: {}, updatedAt: null };
+      let busy = false;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+      }
+
+      function getToken() {
+        try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+      }
+
+      function setToken(val) {
+        try {
+          if (val) localStorage.setItem(TOKEN_KEY, val);
+          else localStorage.removeItem(TOKEN_KEY);
+        } catch {}
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s+/g, ''));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      function syncConnectionUI() {
+        const hasToken = Boolean(getToken());
+        const badge = document.getElementById('connStatus');
+        const clearBtn = document.getElementById('clearTokenBtn');
+        const input = document.getElementById('tokenInput');
+
+        badge.textContent = hasToken ? 'Bağlı ✓' : 'Bağlı Değil';
+        badge.className = `badge ${hasToken ? 'badge-ok' : 'badge-wait'}`;
+        clearBtn.classList.toggle('hidden', !hasToken);
+        input.placeholder = hasToken ? 'Token kayıtlı (değiştirmek için yenisini yaz)' : 'github_pat_...';
+      }
+
+      async function fetchStatus() {
+        const token = getToken();
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        try {
+          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${STATUS_PATH}?t=${Date.now()}`, {
+            headers,
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          currentSha = json.sha;
+          const decoded = JSON.parse(base64ToUtf8(json.content));
+          statusData = {
+            approvedGifts: Array.isArray(decoded.approvedGifts) ? decoded.approvedGifts : [2],
+            giftOverrides: decoded.giftOverrides && typeof decoded.giftOverrides === 'object' ? decoded.giftOverrides : {},
+            updatedAt: decoded.updatedAt || null
+          };
+          renderGifts();
+        } catch (err) {
+          showToast('Durum okunamadı: ' + (err.message || 'Ağ hatası'));
+          renderGifts();
+        }
+      }
+
+      async function saveStatusToGitHub(commitMsg) {
+        const token = getToken();
+        if (!token) {
+          showToast('Önce yukarıdan GitHub Token bağla.');
+          document.getElementById('tokenInput').focus();
+          return false;
+        }
+        if (busy) return false;
+        busy = true;
+        renderGifts();
+
+        try {
+          if (!currentSha) await fetchStatus();
+          statusData.updatedAt = new Date().toISOString();
+          const body = {
+            message: commitMsg,
+            content: utf8ToBase64(JSON.stringify(statusData, null, 2) + '\n'),
+            sha: currentSha || undefined
+          };
+
+          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${STATUS_PATH}`, {
+            method: 'PUT',
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.message || 'HTTP ' + res.status);
+          }
+
+          const out = await res.json();
+          currentSha = out.content && out.content.sha ? out.content.sha : currentSha;
+          showToast('Kaydedildi! Azra\'nın takvimi anında güncellendi.');
+          return true;
+        } catch (err) {
+          showToast('Kayıt hatası: ' + (err.message || 'Token yetkisini kontrol et'));
+          return false;
+        } finally {
+          busy = false;
+          renderGifts();
+        }
+      }
+
+      function escapeAttr(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderGifts() {
+        const container = document.getElementById('giftsContainer');
+        container.innerHTML = GIFT_DAYS.map((g) => {
+          const approved = statusData.approvedGifts.includes(g.day);
+          const ov = statusData.giftOverrides[String(g.day)] || {};
+          const password = ov.password !== undefined ? ov.password : g.defaultPassword;
+          const clue = ov.clue !== undefined ? ov.clue : g.defaultClue;
+          const hidingSpot = ov.hidingSpot !== undefined ? ov.hidingSpot : g.defaultSpot;
+          const foundNote = ov.foundNote !== undefined ? ov.foundNote : g.defaultFoundNote;
+
+          return `
+            <article class="card ${approved ? 'is-approved' : ''}" data-gift-day="${g.day}">
+              <div class="row">
+                <div>
+                  <div style="font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--lilac-muted);">${g.label}</div>
+                  <h2 class="day-title">${g.day} Aralık</h2>
+                </div>
+                <span class="badge ${approved ? 'badge-ok' : 'badge-wait'}">
+                  ${approved ? 'Onaylı • Açık ✓' : 'Onay Bekliyor'}
+                </span>
+              </div>
+
+              <div class="actions">
+                <button
+                  type="button"
+                  class="btn ${approved ? 'btn-lock' : 'btn-approve'}"
+                  data-action="toggle"
+                  data-day="${g.day}"
+                  ${busy ? 'disabled' : ''}
+                >
+                  ${approved ? 'Kilitle (Geri Al)' : 'Onayla ve Kartı Aç ✓'}
+                </button>
+              </div>
+
+              <details>
+                <summary>Şifre, İpucu ve Saklanma Yerini Düzenle</summary>
+                <label for="pwd-${g.day}">Şifre (Sakladığın yerin adı)</label>
+                <input id="pwd-${g.day}" type="text" value="${escapeAttr(password)}" />
+
+                <label for="clue-${g.day}">Şifre İpucu</label>
+                <input id="clue-${g.day}" type="text" value="${escapeAttr(clue)}" />
+
+                <label for="spot-${g.day}">Şifre Çözülünce Görünecek Mesaj (Saklandığı Yer)</label>
+                <textarea id="spot-${g.day}">${escapeAttr(hidingSpot)}</textarea>
+
+                <label for="note-${g.day}">Hediyeni Buldun Altı Notu</label>
+                <input id="note-${g.day}" type="text" value="${escapeAttr(foundNote)}" />
+
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    data-action="save-details"
+                    data-day="${g.day}"
+                    ${busy ? 'disabled' : ''}
+                  >
+                    Bilgileri Kaydet
+                  </button>
+                </div>
+              </details>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('giftsContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const day = Number(btn.dataset.day);
+        const action = btn.dataset.action;
+
+        if (action === 'toggle') {
+          const exists = statusData.approvedGifts.includes(day);
+          if (exists) {
+            statusData.approvedGifts = statusData.approvedGifts.filter((d) => d !== day);
+          } else {
+            statusData.approvedGifts = Array.from(new Set([...statusData.approvedGifts, day])).sort((a, b) => a - b);
+          }
+          await saveStatusToGitHub(`${exists ? 'Lock' : 'Approve'} gift day ${day}`);
+        } else if (action === 'save-details') {
+          statusData.giftOverrides[String(day)] = {
+            password: document.getElementById(`pwd-${day}`).value.trim(),
+            clue: document.getElementById(`clue-${day}`).value.trim(),
+            hidingSpot: document.getElementById(`spot-${day}`).value.trim(),
+            foundNote: document.getElementById(`note-${day}`).value.trim()
+          };
+          await saveStatusToGitHub(`Update gift details for day ${day}`);
+        }
+      });
+
+      document.getElementById('saveTokenBtn').addEventListener('click', async () => {
+        const val = document.getElementById('tokenInput').value.trim();
+        if (!val) {
+          showToast('Lütfen geçerli bir GitHub Token yaz.');
+          return;
+        }
+        setToken(val);
+        document.getElementById('tokenInput').value = '';
+        syncConnectionUI();
+        showToast('Token kaydedildi, durum çekiliyor...');
+        await fetchStatus();
+      });
+
+      document.getElementById('clearTokenBtn').addEventListener('click', () => {
+        setToken('');
+        syncConnectionUI();
+        showToast('Token bu cihazdan silindi.');
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', fetchStatus);
+
+      syncConnectionUI();
+      fetchStatus();
+    })();
+  </script>
+</body>
+</html>
