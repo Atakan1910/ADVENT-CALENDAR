@@ -1672,12 +1672,29 @@
       let confettiFrame = null;
       let lastUnlockedCount = -1;
 
+      const remoteStatus = {
+        approvedGifts: [2],
+        giftOverrides: {}
+      };
+
       function getDayData(dayNum) {
-        return DAYS.find((d) => d.day === dayNum);
+        const base = DAYS.find((d) => d.day === dayNum);
+        if (!base) return null;
+        const ov = remoteStatus.giftOverrides && remoteStatus.giftOverrides[String(dayNum)];
+        if (base.type === 'hediye' && ov && typeof ov === 'object') {
+          return {
+            ...base,
+            password: ov.password ? ov.password : base.password,
+            clue: ov.clue ? ov.clue : base.clue,
+            hidingSpot: ov.hidingSpot ? ov.hidingSpot : base.hidingSpot,
+            foundNote: ov.foundNote ? ov.foundNote : base.foundNote
+          };
+        }
+        return base;
       }
 
       /* ==========================================================================
-         4. ZAMAN: SUNUCU SAATİ SENKRONU + HER SABAH 08:00 (+03:00) KİLİT MANTIĞI
+         4. ZAMAN + HEDİYE ONAY SENKRONU (status.json)
          ========================================================================== */
       let serverOffsetMs = 0;
 
@@ -1703,14 +1720,65 @@
         }
       }
 
+      async function syncRemoteStatus() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        let parsed = null;
+        try {
+          const res = await fetch(
+            `https://api.github.com/repos/Atakan1910/ADVENT-CALENDAR/contents/status.json?t=${Date.now()}`,
+            { headers: { Accept: 'application/vnd.github.v3.raw' }, cache: 'no-store' }
+          );
+          if (res.ok) parsed = await res.json();
+        } catch {}
+
+        if (!parsed) {
+          try {
+            const fallback = await fetch(`./status.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (fallback.ok) parsed = await fallback.json();
+          } catch {}
+        }
+
+        if (!parsed || !Array.isArray(parsed.approvedGifts)) return;
+
+        const nextApproved = sanitizeDayList(parsed.approvedGifts);
+        const nextOverrides = parsed.giftOverrides && typeof parsed.giftOverrides === 'object' ? parsed.giftOverrides : {};
+        const prevSig = JSON.stringify(remoteStatus);
+        remoteStatus.approvedGifts = nextApproved;
+        remoteStatus.giftOverrides = nextOverrides;
+
+        if (JSON.stringify(remoteStatus) !== prevSig) {
+          renderCalendar();
+          updateStats();
+          updateCountdown();
+          if (activeModalDay !== null) {
+            if (!isDayUnlocked(activeModalDay)) {
+              closeModal();
+            } else {
+              updateModalNavigation();
+              if (state.opened.includes(activeModalDay)) populateLetter(activeModalDay);
+            }
+          }
+        }
+      }
+
       function getUnlockDateForDay(day) {
         const m = String(CONFIG.month).padStart(2, '0');
         const d = String(day).padStart(2, '0');
         return new Date(`${CONFIG.year}-${m}-${d}T${CONFIG.unlockHour}${CONFIG.tzOffset}`);
       }
 
-      function isDayUnlocked(day) {
+      function isTimeUnlocked(day) {
         return now() >= getUnlockDateForDay(day).getTime();
+      }
+
+      function isGiftApproved(day) {
+        const item = DAYS.find((d) => d.day === day);
+        if (!item || item.type !== 'hediye') return true;
+        return remoteStatus.approvedGifts.includes(day);
+      }
+
+      function isDayUnlocked(day) {
+        return isTimeUnlocked(day) && isGiftApproved(day);
       }
 
       function getUnlockedDays() {
@@ -1883,7 +1951,11 @@
             statusBadge = '<span class="text-[10px] text-[#d8b4fe]/80 font-medium">Açıldı</span>';
           }
 
-          const bottomText = !unlocked
+          const awaitingApproval = isGift && isTimeUnlocked(item.day) && !isGiftApproved(item.day);
+
+          const bottomText = awaitingApproval
+            ? `<p class="text-[11px] text-[#e9c993] text-center">Hazırlanıyor ✨</p>`
+            : !unlocked
             ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • 08:00</p>`
             : opened
             ? `<p class="text-xs sm:text-sm font-medium text-[#fdf9f3] line-clamp-2 leading-snug text-center">${escapeHtml(item.title)}</p>`
@@ -1924,7 +1996,11 @@
           cardEl.classList.remove('animate-shake');
           void cardEl.offsetWidth;
           cardEl.classList.add('animate-shake');
-          showToast(`Sabırsızlanma Azra, bu zarf ${day} Aralık saat 08:00'de açılacak.`);
+          if (isTimeUnlocked(day) && !isGiftApproved(day)) {
+            showToast('Bu sürpriz henüz senin için hazırlanıyor Azra, çok yakında açılacak.');
+          } else {
+            showToast(`Sabırsızlanma Azra, bu zarf ${day} Aralık saat 08:00'de açılacak.`);
+          }
           return;
         }
         openModal(day);
@@ -2536,7 +2612,10 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) updateCountdown();
+          if (!document.hidden) {
+            updateCountdown();
+            syncRemoteStatus();
+          }
         });
       }
 
@@ -2779,6 +2858,8 @@
           countdownTimer = setInterval(updateCountdown, 1000);
         }
         syncServerTime();
+        syncRemoteStatus();
+        setInterval(syncRemoteStatus, 25000);
       });
     })();
   </script>
