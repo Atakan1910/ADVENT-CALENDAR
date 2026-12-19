@@ -2485,10 +2485,10 @@
       const DAY_VIDEOS = {
         // Geçici önizleme (inceleme sonrası silinecek)
         9: { scene: 'lotusBloom3D', caption: 'Senin için açan büyülü lotus 🪷' },
-        10: { scene: 'codedRoseLove', caption: 'Senin için kodlandı, Azra ❤️' },
+        10: { scene: 'codedRoseLove', caption: '' },
         11: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
-        12: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş lale buketi 🌷' },
-        13: { scene: 'digitalRoses', caption: 'Hiç solmayacak dijital güller 🌹' },
+        12: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş 22 lale 🌷' },
+        13: { scene: 'digitalRoses', caption: 'Hiç solmayacak 22 dijital gül 🌹' },
         14: { scene: 'christmasTree', caption: 'Işıklı Aralık Ağacımız 🎄' },
         16: { scene: 'puzzleHeart', caption: 'Her parçamız birbirini tamamlıyor 🧩' },
         17: { scene: 'starlightConstellation', caption: 'Ekrana dokun: Bizim takımyıldızımız ✨' },
@@ -2501,10 +2501,10 @@
         23: { scene: 'puzzleHeart', caption: 'Her parçamız birbirini tamamlıyor 🧩' },
         24: { scene: 'lotusBloom3D', caption: 'Senin için açan büyülü lotus 🪷' },
         25: { scene: 'christmasTree', caption: 'Işıklı Aralık Ağacımız 🎄' },
-        26: { scene: 'digitalRoses', caption: 'Hiç solmayacak dijital güller 🌹' },
-        27: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş lale buketi 🌷' },
+        26: { scene: 'digitalRoses', caption: 'Hiç solmayacak 22 dijital gül 🌹' },
+        27: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş 22 lale 🌷' },
         28: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
-        29: { scene: 'codedRoseLove', caption: 'Senin için kodlandı, Azra ❤️' }
+        29: { scene: 'codedRoseLove', caption: '' }
       };
 
       const LOVE_75 = [
@@ -3132,15 +3132,40 @@
           };
         }
 
-        // 7) Solmayan Dijital Güller (Kadife Dolgu + Yapraklar + Süzülen Taç Yapraklar)
+        // 7) Solmayan 22 Dijital Gül Buketi (Kadife Dolgu + Yapraklar + Süzülen Taç Yapraklar)
         if (sceneName === 'digitalRoses') {
-          const R = Math.min(w * 0.2, h * 0.15, 84);
-          const roses = [
-            { x: cx - R * 1.15, y: cy + R * 0.22, r: R * 0.84, c1: '#be123c', c2: '#fb7185', delay: 500 },
-            { x: cx + R * 1.15, y: cy + R * 0.22, r: R * 0.84, c1: '#9f1239', c2: '#fda4af', delay: 900 },
-            { x: cx, y: cy - R * 0.48, r: R * 1.02, c1: '#e11d48', c2: '#ff85a2', delay: 0 }
+          const R = Math.min(w * 0.085, h * 0.068, 38);
+          const spreadX = Math.min(w * 0.36, 175);
+          const spreadY = Math.min(h * 0.24, 125);
+          const roseColors = [
+            ['#be123c', '#fb7185'],
+            ['#e11d48', '#fda4af'],
+            ['#9f1239', '#ff85a2'],
+            ['#c81d4e', '#fecdd3'],
+            ['#db2777', '#f9a8d4']
           ];
-          const petals = Array.from({ length: 18 }, () => ({
+          // 3 katmanlı 22 gül buketi (arkada 8, ortada 8, önde 6)
+          const roseLayout = [
+            // Arka (8)
+            [-1.0, -0.52, 0.84], [-0.72, -0.78, 0.88], [-0.38, -0.94, 0.92], [-0.08, -1.0, 0.94],
+            [0.22, -0.96, 0.92], [0.54, -0.84, 0.88], [0.84, -0.62, 0.85], [1.02, -0.34, 0.82],
+            // Orta (8)
+            [-0.86, -0.18, 0.94], [-0.56, -0.44, 0.98], [-0.26, -0.56, 1.02], [0.04, -0.58, 1.04],
+            [0.34, -0.52, 1.0], [0.64, -0.36, 0.96], [0.88, -0.06, 0.9], [-0.94, 0.14, 0.88],
+            // Ön (6)
+            [-0.58, 0.06, 1.04], [-0.28, -0.12, 1.08], [0.02, -0.16, 1.12],
+            [0.32, -0.08, 1.08], [0.6, 0.1, 1.02], [0.0, 0.22, 1.06]
+          ];
+          const roses = roseLayout.map(([nx, ny, sc], idx) => ({
+            x: cx + nx * spreadX,
+            y: cy + ny * spreadY,
+            r: R * sc,
+            c1: roseColors[idx % roseColors.length][0],
+            c2: roseColors[idx % roseColors.length][1],
+            delay: idx * 120,
+            layer: idx < 8 ? 0 : idx < 16 ? 1 : 2
+          }));
+          const petals = Array.from({ length: 22 }, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
             v: 0.25 + Math.random() * 0.35,
@@ -3151,51 +3176,51 @@
             ctx.fillStyle = '#07030c';
             ctx.fillRect(0, 0, w, h);
 
-            // Havada süzülen gül yaprakları
             petals.forEach((pt) => {
               const py = (pt.y + elapsed * 0.025 * pt.v) % (h + 20) - 10;
               const px = pt.x + Math.sin(elapsed * 0.0012 + pt.rot) * 18;
               ctx.save();
               ctx.translate(px, py);
               ctx.rotate(pt.rot + elapsed * 0.001);
-              ctx.fillStyle = 'rgba(255, 77, 126, 0.35)';
+              ctx.fillStyle = 'rgba(255, 77, 126, 0.36)';
               ctx.beginPath();
               ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
             });
 
-            const sway = Math.sin(elapsed * 0.0012) * 5;
-            const stemBaseY = cy + R * 2.25;
+            const sway = Math.sin(elapsed * 0.0012) * 4;
+            const stemBaseY = cy + spreadY * 1.45;
 
             // Saplar ve yapraklar
-            roses.forEach((rs) => {
-              const rx = rs.x + sway;
-              ctx.strokeStyle = '#3b7a36';
-              ctx.lineWidth = 3.2;
+            roses.forEach((rs, idx) => {
+              const rx = rs.x + sway * (0.6 + rs.layer * 0.2);
+              ctx.strokeStyle = rs.layer === 0 ? '#2b5926' : '#3b7a36';
+              ctx.lineWidth = rs.layer === 2 ? 2.6 : 2.0;
               ctx.beginPath();
               ctx.moveTo(rx, rs.y);
-              ctx.quadraticCurveTo(cx + sway * 0.3, cy + R * 1.3, cx, stemBaseY);
+              ctx.quadraticCurveTo(cx + (rx - cx) * 0.35, cy + spreadY * 0.72, cx, stemBaseY);
               ctx.stroke();
 
-              // Yaprak
-              ctx.fillStyle = '#2d6328';
-              ctx.beginPath();
-              ctx.ellipse((rx + cx) / 2 + (rs.x < cx ? -14 : 14), (rs.y + stemBaseY) / 2, 18, 7, rs.x < cx ? -0.5 : 0.5, 0, Math.PI * 2);
-              ctx.fill();
+              if (idx % 3 === 0) {
+                ctx.fillStyle = '#2d6328';
+                ctx.beginPath();
+                ctx.ellipse(cx + (rx - cx) * 0.55, (rs.y + stemBaseY) * 0.52, 16, 6, rx < cx ? -0.5 : 0.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
             });
 
-            // Kadife katmanlı güller
+            // 22 Kadife dijital gül
             roses.forEach((rs) => {
               const dt = Math.max(0, elapsed - rs.delay);
-              const prog = Math.min(1, dt / 2400);
+              const prog = Math.min(1, dt / 1700);
               if (prog <= 0) return;
-              const rx = rs.x + sway;
-              [1.0, 0.76, 0.52, 0.28].forEach((ly, li) => {
+              const rx = rs.x + sway * (0.6 + rs.layer * 0.2);
+              [1.0, 0.72, 0.44].forEach((ly, li) => {
                 ctx.beginPath();
-                const steps = Math.floor(200 * prog);
+                const steps = Math.floor(110 * prog);
                 for (let i = 0; i <= steps; i++) {
-                  const t = (i / 200) * Math.PI * 2;
+                  const t = (i / 110) * Math.PI * 2;
                   const rad = rs.r * ly * (0.58 + 0.42 * Math.sin(5 * t + li * 1.2));
                   const px = rx + Math.cos(t) * rad;
                   const py = rs.y + Math.sin(t) * rad;
@@ -3204,13 +3229,13 @@
                 }
                 if (prog >= 1) {
                   ctx.closePath();
-                  ctx.fillStyle = li % 2 === 0 ? 'rgba(200, 29, 78, 0.22)' : 'rgba(255, 133, 162, 0.16)';
+                  ctx.fillStyle = li % 2 === 0 ? 'rgba(200, 29, 78, 0.28)' : 'rgba(255, 133, 162, 0.18)';
                   ctx.fill();
                 }
                 ctx.strokeStyle = li < 2 ? rs.c1 : rs.c2;
-                ctx.lineWidth = li === 0 ? 2.2 : 1.5;
+                ctx.lineWidth = li === 0 ? 1.8 : 1.2;
                 ctx.shadowColor = rs.c1;
-                ctx.shadowBlur = 12;
+                ctx.shadowBlur = 9;
                 ctx.stroke();
               });
             });
@@ -3218,60 +3243,74 @@
           };
         }
 
-        // 8) Kodla Lale Buketi (11 Lalelik Dolgun Buket + Kavisli Yeşil Yapraklar + Salınım)
+        // 8) Kodla 22 Lale Buketi (3 Katmanlı Dolgun Buket + Kavisli Yeşil Yapraklar)
         if (sceneName === 'codeTulips') {
-          const baseH = Math.min(h * 0.44, 275);
-          const tulips = [
-            // Arka sıra (6 lale)
-            { dx: -148, h: baseH * 0.78, sz: 0.86, c1: '#7e22ce', c2: '#d8b4fe', delay: 320 },
-            { dx: -96, h: baseH * 0.94, sz: 0.94, c1: '#be185d', c2: '#f9a8d4', delay: 180 },
-            { dx: -36, h: baseH * 1.04, sz: 0.98, c1: '#c81d4e', c2: '#fda4af', delay: 90 },
-            { dx: 36, h: baseH * 1.03, sz: 0.98, c1: '#a21caf', c2: '#f0abfc', delay: 140 },
-            { dx: 96, h: baseH * 0.93, sz: 0.94, c1: '#e11d48', c2: '#fecdd3', delay: 240 },
-            { dx: 148, h: baseH * 0.77, sz: 0.86, c1: '#9333ea', c2: '#e9d5ff', delay: 380 },
-            // Ön sıra (5 lale)
-            { dx: -120, h: baseH * 0.72, sz: 0.95, c1: '#ec4899', c2: '#fbcfe8', delay: 560 },
-            { dx: -62, h: baseH * 0.84, sz: 1.02, c1: '#a855f7', c2: '#f3e8ff', delay: 440 },
-            { dx: 0, h: baseH * 0.92, sz: 1.12, c1: '#c81d4e', c2: '#ffe4e6', delay: 0 },
-            { dx: 62, h: baseH * 0.83, sz: 1.02, c1: '#db2777', c2: '#fbcfe8', delay: 480 },
-            { dx: 120, h: baseH * 0.71, sz: 0.95, c1: '#8b5cf6', c2: '#ede9fe', delay: 620 }
+          const baseH = Math.min(h * 0.45, 285);
+          const tulipPalette = [
+            ['#7e22ce', '#e9d5ff'],
+            ['#be185d', '#fbcfe8'],
+            ['#c81d4e', '#ffe4e6'],
+            ['#a21caf', '#f5d0fe'],
+            ['#e11d48', '#fecdd3'],
+            ['#9333ea', '#ede9fe'],
+            ['#db2777', '#f9a8d4']
           ];
+          // 22 lale: Arka (8), Orta (7), Ön (7)
+          const tulipSpecs = [
+            // Arka sıra (8)
+            [-172, 0.78, 0.80], [-126, 0.92, 0.85], [-80, 1.02, 0.88], [-32, 1.08, 0.90],
+            [18, 1.09, 0.90], [66, 1.03, 0.88], [116, 0.93, 0.85], [164, 0.79, 0.80],
+            // Orta sıra (7)
+            [-148, 0.72, 0.88], [-98, 0.84, 0.92], [-48, 0.93, 0.96], [0, 0.97, 0.98],
+            [48, 0.93, 0.96], [98, 0.84, 0.92], [148, 0.72, 0.88],
+            // Ön sıra (7)
+            [-128, 0.62, 0.94], [-82, 0.72, 0.98], [-38, 0.79, 1.02], [4, 0.82, 1.06],
+            [46, 0.78, 1.02], [88, 0.71, 0.98], [130, 0.61, 0.94]
+          ];
+          const tulips = tulipSpecs.map(([dx, hf, sz], idx) => ({
+            dx,
+            h: baseH * hf,
+            sz,
+            c1: tulipPalette[idx % tulipPalette.length][0],
+            c2: tulipPalette[idx % tulipPalette.length][1],
+            delay: idx * 75,
+            layer: idx < 8 ? 0 : idx < 15 ? 1 : 2
+          }));
+
           return (elapsed) => {
             ctx.fillStyle = '#07030c';
             ctx.fillRect(0, 0, w, h);
-            const bottomY = cy + baseH * 0.6;
-            const scaleX = Math.min(1, w / 360);
+            const bottomY = cy + baseH * 0.62;
+            const scaleX = Math.min(1, w / 390);
 
-            // 4 adet uzun kavisli yeşil yaprak
+            // 6 adet uzun kavisli yeşil yaprak
             const leafGrow = Math.min(1, elapsed / 1500);
-            [[-1, 1.0], [1, 1.0], [-0.62, 0.78], [0.62, 0.78]].forEach(([dir, lf]) => {
-              ctx.fillStyle = lf === 1 ? 'rgba(54, 114, 48, 0.85)' : 'rgba(78, 140, 69, 0.78)';
+            [[-1.12, 1.0], [1.12, 1.0], [-0.75, 0.82], [0.75, 0.82], [-0.4, 0.65], [0.4, 0.65]].forEach(([dir, lf]) => {
+              ctx.fillStyle = lf === 1 ? 'rgba(54, 114, 48, 0.85)' : 'rgba(78, 140, 69, 0.75)';
               ctx.beginPath();
               ctx.moveTo(cx, bottomY);
-              ctx.quadraticCurveTo(cx + dir * 92 * scaleX * leafGrow, bottomY - baseH * 0.36 * lf * leafGrow, cx + dir * 138 * scaleX * leafGrow, bottomY - baseH * 0.6 * lf * leafGrow);
-              ctx.quadraticCurveTo(cx + dir * 56 * scaleX * leafGrow, bottomY - baseH * 0.24 * lf * leafGrow, cx, bottomY);
+              ctx.quadraticCurveTo(cx + dir * 95 * scaleX * leafGrow, bottomY - baseH * 0.36 * lf * leafGrow, cx + dir * 142 * scaleX * leafGrow, bottomY - baseH * 0.58 * lf * leafGrow);
+              ctx.quadraticCurveTo(cx + dir * 54 * scaleX * leafGrow, bottomY - baseH * 0.24 * lf * leafGrow, cx, bottomY);
               ctx.fill();
             });
 
             tulips.forEach((tp, idx) => {
               const dt = Math.max(0, elapsed - tp.delay);
-              const grow = Math.min(1, dt / 1450);
-              const bloom = Math.min(1, Math.max(0, (dt - 950) / 1050));
-              const sway = Math.sin(elapsed * 0.0014 + idx * 0.8) * 5.5;
+              const grow = Math.min(1, dt / 1350);
+              const bloom = Math.min(1, Math.max(0, (dt - 850) / 950));
+              const sway = Math.sin(elapsed * 0.0014 + idx * 0.65) * 4.5;
               const tx = cx + tp.dx * scaleX + sway;
               const ty = bottomY - tp.h * grow;
 
-              // Sap
-              ctx.strokeStyle = idx < 6 ? '#396e32' : '#4e8c45';
-              ctx.lineWidth = idx < 6 ? 2.6 : 3.2;
+              ctx.strokeStyle = tp.layer === 0 ? '#2f5e2a' : tp.layer === 1 ? '#3e7a36' : '#4e8c45';
+              ctx.lineWidth = tp.layer === 2 ? 2.8 : 2.1;
               ctx.beginPath();
               ctx.moveTo(cx, bottomY);
               ctx.quadraticCurveTo(cx + tp.dx * scaleX * 0.42, bottomY - tp.h * 0.48 * grow, tx, ty);
               ctx.stroke();
 
-              // Kadeh lale taç yaprakları
               if (bloom > 0) {
-                const sz = 29 * tp.sz * bloom;
+                const sz = 25 * tp.sz * bloom;
                 ctx.save();
                 ctx.translate(tx, ty);
                 ctx.rotate(sway * 0.012);
@@ -3280,7 +3319,7 @@
                 g.addColorStop(1, tp.c2);
                 ctx.fillStyle = g;
                 ctx.shadowColor = tp.c1;
-                ctx.shadowBlur = 14;
+                ctx.shadowBlur = 11;
 
                 [-0.36, 0.36, 0].forEach((rot, ri) => {
                   ctx.save();
@@ -3385,21 +3424,30 @@
           };
         }
 
-        // 10) I Coded You a Rose ❤️ (Çift Katmanlı Altın + Yakut Maurer Gülü + Ateşböcekleri)
-        const R = Math.min(w * 0.34, h * 0.26, 180);
+        // 10) Geometrik Işık İplikleriyle Örülen Kalp (String-Art / Maurer Stili Kalp + Ateşböcekleri)
+        const s = Math.min(w * 0.025, h * 0.021, 17.5);
+        const N = 240;
+        const heartPts = Array.from({ length: N }, (_, i) => {
+          const t = (i / N) * Math.PI * 2;
+          return {
+            x: cx + 16 * Math.pow(Math.sin(t), 3) * s,
+            y: cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s
+          };
+        });
         const fireflies = Array.from({ length: 34 }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
           phase: Math.random() * Math.PI * 2,
           r: Math.random() * 2 + 0.8
         }));
+
         return (elapsed) => {
           ctx.fillStyle = '#06020b';
           ctx.fillRect(0, 0, w, h);
 
           // Sıcak merkez aura
-          const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, R * 1.15);
-          cg.addColorStop(0, 'rgba(200, 29, 78, 0.26)');
+          const cg = ctx.createRadialGradient(cx, cy, 6, cx, cy, s * 18);
+          cg.addColorStop(0, 'rgba(200, 29, 78, 0.28)');
           cg.addColorStop(1, 'rgba(6, 2, 11, 0)');
           ctx.fillStyle = cg;
           ctx.fillRect(0, 0, w, h);
@@ -3414,51 +3462,38 @@
           });
           ctx.globalAlpha = 1;
 
-          // Dış katman: Yakut Maurer gülü (k=6, d=71)
-          const prog = Math.min(1, elapsed / 4000);
-          const steps = Math.floor(360 * prog);
+          // Maurer / String-Art yakut kalp örgüsü (her noktadan 73 adım ileri bağlanarak kalbi örer)
+          const prog = Math.min(1, elapsed / 4400);
+          const totalLines = Math.floor(N * prog);
           ctx.beginPath();
-          for (let i = 0; i <= steps; i++) {
-            const k = (i * 71 * Math.PI) / 180;
-            const r = R * Math.sin(6 * k);
-            const x = cx + r * Math.cos(k);
-            const y = cy + r * Math.sin(k);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+          for (let i = 0; i < totalLines; i++) {
+            const p1 = heartPts[i];
+            const p2 = heartPts[(i * 73) % N];
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
           }
-          ctx.strokeStyle = 'rgba(255, 77, 126, 0.82)';
-          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = 'rgba(255, 77, 126, 0.36)';
+          ctx.lineWidth = 1.05;
           ctx.shadowColor = '#c81d4e';
-          ctx.shadowBlur = 16;
+          ctx.shadowBlur = 14;
           ctx.stroke();
 
-          // İç katman: Altın-lila gül konturu
-          ctx.beginPath();
-          for (let i = 0; i <= steps; i++) {
-            const k = (i * Math.PI) / 180;
-            const r = R * 0.96 * Math.sin(6 * k);
-            const x = cx + r * Math.cos(k);
-            const y = cy + r * Math.sin(k);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = 'rgba(233, 201, 147, 0.68)';
-          ctx.lineWidth = 1.8;
-          ctx.shadowColor = '#e9c993';
-          ctx.shadowBlur = 12;
-          ctx.stroke();
-
-          if (elapsed > 2000) {
-            ctx.globalAlpha = Math.min(1, (elapsed - 2000) / 1100);
-            ctx.fillStyle = '#fdf9f3';
-            ctx.shadowColor = '#c81d4e';
-            ctx.shadowBlur = 16;
-            ctx.font = `italic 700 ${Math.max(18, minSide * 0.042)}px 'Playfair Display', Georgia, serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText('Senin için kodlandı, Azra ❤️', cx, cy + R + 34);
+          // İkinci katman: Parlak altın-pembe dış kalp konturu
+          const outlineSteps = Math.floor(N * Math.min(1, elapsed / 2800));
+          if (outlineSteps > 2) {
+            ctx.beginPath();
+            for (let i = 0; i <= outlineSteps; i++) {
+              const p = heartPts[i % N];
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.strokeStyle = 'rgba(233, 201, 147, 0.82)';
+            ctx.lineWidth = 1.9;
+            ctx.shadowColor = '#e9c993';
+            ctx.shadowBlur = 14;
+            ctx.stroke();
           }
           ctx.shadowBlur = 0;
-          ctx.globalAlpha = 1;
         };
       }
 
