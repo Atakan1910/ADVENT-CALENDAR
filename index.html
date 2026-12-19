@@ -616,7 +616,7 @@
       padding: 1rem 1.1rem;
     }
 
-    /* Sinematik Video Sahnesi (20–29 Aralık) */
+    /* Sinematik Kod Sanatı Sahnesi (20–29 Aralık) */
     .cinema-overlay {
       position: fixed;
       inset: 0;
@@ -625,39 +625,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4.25rem 1rem 5.5rem;
-      background: radial-gradient(circle at 50% 45%, rgba(34, 11, 45, 0.96) 0%, rgba(10, 4, 18, 0.99) 70%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: radial-gradient(circle at 50% 48%, #15071f 0%, #07030b 62%, #020105 100%);
       opacity: 0;
-      transition: opacity 0.42s var(--ease-editorial);
+      transition: opacity 0.45s var(--ease-editorial);
+      overflow: hidden;
     }
 
     .cinema-overlay.is-visible {
       opacity: 1;
     }
 
-    .cinema-frame {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      max-width: min(92vw, 460px);
-      max-height: 74vh;
-      border-radius: 1.35rem;
-      overflow: hidden;
-      background: #07030c;
-      border: 1px solid rgba(216, 180, 254, 0.28);
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 56px rgba(200, 29, 78, 0.24);
-    }
-
-    .cinema-video {
+    .cinema-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       display: block;
-      max-width: 100%;
-      max-height: 74vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
     }
 
     .cinema-top-bar {
@@ -679,21 +662,32 @@
 
     .cinema-bottom-bar {
       position: fixed;
-      bottom: 1.4rem;
+      bottom: 1.5rem;
       left: 50%;
       transform: translateX(-50%);
       z-index: 72;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
+      width: 90vw;
+      max-width: 24rem;
+      text-align: center;
+    }
+
+    .cinema-caption {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: rgba(245, 236, 255, 0.84);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
     }
 
     .cinema-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.58rem 1.15rem;
+      padding: 0.58rem 1.2rem;
       border-radius: 9999px;
       border: 1px solid rgba(216, 180, 254, 0.38);
       background: rgba(36, 17, 54, 0.84);
@@ -1111,8 +1105,8 @@
             <h2 id="modalTitle" class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#581c87] leading-tight mb-4"></h2>
 
             <button id="replayVideoBtn" type="button" class="hidden replay-video-btn">
-              <span aria-hidden="true">▶</span>
-              <span>Sürpriz Videoyu İzle</span>
+              <span aria-hidden="true">✦</span>
+              <span>Sürpriz Animasyonu İzle</span>
             </button>
 
             <p id="modalMessage" class="text-[15px] sm:text-base leading-[1.82] text-[#241332] whitespace-pre-line mb-6"></p>
@@ -1317,19 +1311,15 @@
     </div>
   </div>
 
-  <!-- Sinematik Video Overlay (20–29 Aralık) -->
-  <div id="videoOverlay" class="hidden cinema-overlay" role="dialog" aria-modal="true" aria-label="Sürpriz video">
+  <!-- Sinematik Kod Sanatı Overlay (20–29 Aralık) -->
+  <div id="videoOverlay" class="hidden cinema-overlay" role="dialog" aria-modal="true" aria-label="Sürpriz animasyon">
+    <canvas id="cinemaCanvas" class="cinema-canvas"></canvas>
     <div class="cinema-top-bar">
       <span id="cinemaDayBadge" class="text-xs uppercase tracking-[0.18em] text-[#d8b4fe] font-semibold px-3 py-1.5 rounded-full bg-[#241136]/80 border border-[var(--border-subtle)]"></span>
-      <div class="flex items-center gap-2">
-        <button id="cinemaMuteBtn" type="button" class="cinema-btn" aria-label="Sesi aç veya kapat">🔊 Ses Açık</button>
-        <button id="cinemaSkipBtn" type="button" class="cinema-btn">Geç ✕</button>
-      </div>
-    </div>
-    <div class="cinema-frame">
-      <video id="cinemaVideo" class="cinema-video" playsinline preload="metadata" controls></video>
+      <button id="cinemaSkipBtn" type="button" class="cinema-btn">Geç ✕</button>
     </div>
     <div class="cinema-bottom-bar">
+      <p id="cinemaCaption" class="cinema-caption"></p>
       <button id="cinemaContinueBtn" type="button" class="cinema-btn cinema-btn-primary">Mektuba Geç →</button>
     </div>
   </div>
@@ -2428,39 +2418,55 @@
         return (item && item.song) || DAILY_SONGS[day] || null;
       }
 
-      /* 20–29 Aralık Sinematik Video Haritası (+19 Aralık önizleme) */
+      /* 20–29 Aralık (+19 Aralık Önizleme) Kod Sanatı Sahneleri */
       const DAY_VIDEOS = {
-        19: 'videos/day-20.mp4',
-        20: 'videos/day-20.mp4',
-        21: 'videos/day-21.mp4',
-        22: 'videos/day-22.mp4',
-        23: 'videos/day-23.mp4',
-        24: 'videos/day-24.mp4',
-        25: 'videos/day-25.mp4',
-        26: 'videos/day-26.mp4',
-        27: 'videos/day-27.mp4',
-        28: 'videos/day-28.mp4',
-        29: 'videos/day-29.mp4'
+        19: { scene: 'heart75', caption: '75 dilde tek bir şey: Seni seviyorum ❤️' },
+        20: { scene: 'heart75', caption: '75 dilde tek bir şey: Seni seviyorum ❤️' },
+        21: { scene: 'infinityHeart', caption: 'Sonsuza dek ♥️♾️' },
+        22: { scene: 'cuteCat', caption: 'Ekrana dokun veya parmağını gezdir 🐱' },
+        23: { scene: 'asciiChristmasCat', caption: 'ASCII Yılbaşı Kedisi 🐱🎄' },
+        24: { scene: 'specialLetter', caption: 'Sana özel kodlanmış bir mektup ❤️' },
+        25: { scene: 'christmasTree', caption: 'Işıklı Aralık Ağacımız 🎄' },
+        26: { scene: 'digitalRoses', caption: 'Hiç solmayacak dijital güller 🌹' },
+        27: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş lale buketi 🌷' },
+        28: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
+        29: { scene: 'codedRoseLove', caption: 'Senin için kodlandı, Azra ❤️' }
       };
 
-      let cinemaActive = false;
-      let cinemaCallback = null;
+      const LOVE_75 = [
+        'I love you', 'Seni seviyorum', 'Je t\'aime', 'Te amo', 'Ich liebe dich', 'Ti amo',
+        'Eu te amo', 'Я тебя люблю', '愛してる', '사랑해', '我爱你', 'أحبك', 'Σ\' αγαπώ',
+        'Ik hou van jou', 'Jag älskar dig', 'Jeg elsker dig', 'Jeg elsker deg', 'Minä rakastan sinua',
+        'Kocham cię', 'Miluji tě', 'Ľúbim ťa', 'Szeretlek', 'Te iubesc', 'Обичам те',
+        'Волим те', 'Volim te', 'Ljubim te', 'Te dua', 'T\'estimo', 'Maite zaitut',
+        'Ma armastan sind', 'Es tevi mīlu', 'Aš tave myliu', 'Я тебе кохаю', 'Я цябе кахаю',
+        'მიყვარხარ', 'Ես քեզ սիրում եմ', 'Mən səni sevirəm', 'Men seni sevaman',
+        'मैं तुमसे प्यार करता हूँ', 'আমি তোমায় ভালোবাসি', 'நான் உன்னை காதலிக்கிறேன்',
+        'Anh yêu em', 'ฉันรักคุณ', 'Aku cinta kamu', 'Saya cinta padamu', 'Mahal kita',
+        'Nakupenda', 'Ngiyakuthanda', 'Ek het jou lief', 'Ani ohev otach', 'Doostet daram',
+        'Mo nifẹ rẹ', 'Ina son ki', 'Mwen renmen ou', 'Ndinokuda', 'Aloha wau iā ʻoe',
+        'Ti voglio bene', 'Ég elska þig', 'Rwy\'n dy garu di', 'Tá grá agam duit', 'Mi amas vin',
+        'S\'agapo', 'Aishiteru', 'Saranghae', 'Wo ai ni', 'Te quiero', 'Beni sev', 'Aşkım',
+        'T\'amo', 'Lubię cię', 'Milujem ťa', 'Liefde', 'Kärlek', 'Amor'
+      ];
 
-      function syncCinemaMuteUI() {
-        const video = document.getElementById('cinemaVideo');
-        const btn = document.getElementById('cinemaMuteBtn');
-        if (!video || !btn) return;
-        btn.textContent = video.muted ? '🔇 Sesi Aç' : '🔊 Ses Açık';
-      }
+      let cinemaActive = false;
+      let cinemaRaf = null;
+      let cinemaStartTs = 0;
+      let cinemaCallback = null;
+      let cinemaPointer = { x: 0.5, y: 0.5, taps: [] };
 
       function stopDayVideo(runCallback) {
         cinemaActive = false;
+        if (cinemaRaf) {
+          cancelAnimationFrame(cinemaRaf);
+          cinemaRaf = null;
+        }
         const overlay = document.getElementById('videoOverlay');
-        const video = document.getElementById('cinemaVideo');
-        if (video) {
-          video.pause();
-          video.removeAttribute('src');
-          video.load();
+        const canvas = document.getElementById('cinemaCanvas');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
         if (overlay) {
           overlay.classList.remove('is-visible');
@@ -2473,39 +2479,681 @@
         if (runCallback && typeof cb === 'function') cb();
       }
 
+      function createArtScene(sceneName, ctx, w, h) {
+        const cx = w / 2;
+        const cy = h * 0.46;
+        const minSide = Math.min(w, h);
+
+        // 1) 75 Dilde "I love you" Dolu Kırmızı Kalp (Videodakiyle Birebir)
+        if (sceneName === 'heart75') {
+          const heartR = Math.min(w * 0.42, h * 0.34, 280);
+          const fontSize = Math.max(8.5, Math.min(11.5, heartR * 0.044));
+          const rowStep = fontSize * 1.42;
+          const gapX = Math.max(6, fontSize * 0.7);
+          ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+
+          function insideHeart(nx, ny) {
+            const a = nx * nx + ny * ny - 1;
+            return a * a * a - nx * nx * ny * ny * ny <= 0;
+          }
+
+          const items = [];
+          let wi = 0;
+          for (let py = -heartR * 1.18; py <= heartR * 1.06; py += rowStep) {
+            const ny = -(py / heartR);
+            const segs = [];
+            let inS = false;
+            let s0 = 0;
+            for (let px = -heartR * 1.25; px <= heartR * 1.25; px += 3) {
+              const ok = insideHeart(px / heartR, ny);
+              if (ok && !inS) { inS = true; s0 = px; }
+              else if (!ok && inS) { inS = false; segs.push([s0 + 3, px - 3]); }
+            }
+            if (inS) segs.push([s0 + 3, heartR * 1.25 - 3]);
+
+            segs.forEach(([l, r]) => {
+              const avail = r - l;
+              if (avail < 20) return;
+              const row = [];
+              let used = 0;
+              let guard = 0;
+              while (guard < 32) {
+                guard++;
+                const word = LOVE_75[wi % LOVE_75.length];
+                const tw = ctx.measureText(word).width;
+                const need = row.length === 0 ? tw : used + gapX + tw;
+                if (need <= avail) {
+                  row.push({ text: word, tw });
+                  used = need;
+                  wi++;
+                } else break;
+              }
+              if (!row.length) return;
+              let xCur = l + (avail - used) / 2;
+              row.forEach((rw) => {
+                const x = cx + xCur + rw.tw / 2;
+                const y = cy + py;
+                // Videodaki gibi sağ üst lobdan başlayıp saat yönünde sırayla belirme
+                const ang = Math.atan2(y - cy, x - cx);
+                const normAng = (ang + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+                const dist = Math.hypot((x - cx) / heartR, (y - cy) / heartR);
+                const order = normAng * 1.2 + (1 - Math.min(1, dist)) * 1.6;
+                items.push({
+                  text: rw.text,
+                  x,
+                  y,
+                  order,
+                  isTr: rw.text === 'Seni seviyorum',
+                  color: rw.text === 'Seni seviyorum' ? '#fff5f7' : (items.length % 3 === 0 ? '#ff3b4e' : items.length % 3 === 1 ? '#ff5c6c' : '#ff7a8a')
+                });
+                xCur += rw.tw + gapX;
+              });
+            });
+          }
+
+          items.sort((a, b) => a.order - b.order);
+          const stepMs = Math.max(55, Math.min(115, 7800 / Math.max(1, items.length)));
+          items.forEach((it, idx) => { it.delay = idx * stepMs; });
+          const totalMs = items.length * stepMs + 900;
+
+          return (elapsed) => {
+            ctx.fillStyle = '#030205';
+            ctx.fillRect(0, 0, w, h);
+            const pulse = elapsed > totalMs ? 1 + 0.025 * Math.sin((elapsed - totalMs) * 0.0035) : 1;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(pulse, pulse);
+            ctx.translate(-cx, -cy);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < items.length; i++) {
+              const it = items[i];
+              const dt = elapsed - it.delay;
+              if (dt <= 0) continue;
+              const p = Math.min(1, dt / 600);
+              const e = 1 - Math.pow(1 - p, 3);
+              ctx.globalAlpha = e * (it.isTr ? 1 : 0.92);
+              ctx.font = `${it.isTr ? 700 : 600} ${it.isTr ? fontSize * 1.12 : fontSize}px 'Plus Jakarta Sans', sans-serif`;
+              ctx.fillStyle = it.color;
+              ctx.shadowColor = it.isTr ? '#ff2e4c' : '#c81d4e';
+              ctx.shadowBlur = it.isTr ? 16 : 7;
+              ctx.fillText(it.text, it.x, it.y);
+            }
+            ctx.restore();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 2) ♥️♾️ Kalp & Sonsuzluk ASCII / Parçacık Sanatı
+        if (sceneName === 'infinityHeart') {
+          const R = Math.min(w * 0.36, h * 0.28, 220);
+          const chars = ['♥', '∞', '✦', '·', '•', '♡'];
+          return (elapsed) => {
+            ctx.fillStyle = 'rgba(5, 2, 10, 0.22)';
+            ctx.fillRect(0, 0, w, h);
+            const tBase = elapsed * 0.0014;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Sonsuzluk eğrisi (lemniscate)
+            for (let i = 0; i < 64; i++) {
+              const t = (i / 64) * Math.PI * 2 + tBase;
+              const denom = 1 + Math.sin(t) * Math.sin(t);
+              const x = cx + (R * Math.cos(t)) / denom;
+              const y = cy + (R * 0.72 * Math.sin(t) * Math.cos(t)) / denom;
+              const glow = 0.4 + 0.6 * Math.sin(t * 2 + tBase * 2);
+              ctx.globalAlpha = glow;
+              ctx.fillStyle = i % 2 === 0 ? '#d8b4fe' : '#ff4d7e';
+              ctx.font = `600 ${Math.max(10, R * 0.07)}px monospace`;
+              ctx.shadowColor = '#c81d4e';
+              ctx.shadowBlur = 10;
+              ctx.fillText(chars[i % chars.length], x, y);
+            }
+
+            // Üstünde parlayan kalp yörüngesi
+            const hs = R * 0.048;
+            for (let i = 0; i < 48; i++) {
+              const t = (i / 48) * Math.PI * 2 - tBase * 0.85;
+              const x = cx + 16 * Math.pow(Math.sin(t), 3) * hs;
+              const y = cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hs;
+              ctx.globalAlpha = 0.75;
+              ctx.fillStyle = '#ff6b8b';
+              ctx.font = `700 ${Math.max(9, R * 0.06)}px monospace`;
+              ctx.fillText('♥', x, y);
+            }
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 3) İnteraktif Tatlı Kedi (Gözler parmağı/fareyi takip eder, dokununca kalp çıkar)
+        if (sceneName === 'cuteCat') {
+          const R = Math.min(w * 0.28, h * 0.22, 130);
+          return (elapsed) => {
+            ctx.fillStyle = '#0c0516';
+            ctx.fillRect(0, 0, w, h);
+
+            // Kulaklar
+            ctx.fillStyle = '#2b1544';
+            ctx.strokeStyle = '#d8b4fe';
+            ctx.lineWidth = 2.5;
+            [[-1, 1], [1, 1]].forEach(([dir]) => {
+              ctx.beginPath();
+              ctx.moveTo(cx + dir * R * 0.25, cy - R * 0.75);
+              ctx.lineTo(cx + dir * R * 0.88, cy - R * 1.28);
+              ctx.lineTo(cx + dir * R * 0.82, cy - R * 0.35);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#ff8fab';
+              ctx.beginPath();
+              ctx.moveTo(cx + dir * R * 0.38, cy - R * 0.74);
+              ctx.lineTo(cx + dir * R * 0.78, cy - R * 1.1);
+              ctx.lineTo(cx + dir * R * 0.73, cy - R * 0.48);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#2b1544';
+            });
+
+            // Kafa
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R, R * 0.86, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Göz kırpma + fare/parmak takibi
+            const blinkCycle = elapsed % 3800;
+            const eyeScaleY = blinkCycle > 3640 ? Math.max(0.08, Math.abs(blinkCycle - 3720) / 80) : 1;
+            const lookX = (cinemaPointer.x - 0.5) * R * 0.22;
+            const lookY = (cinemaPointer.y - 0.5) * R * 0.16;
+
+            [-1, 1].forEach((dir) => {
+              const ex = cx + dir * R * 0.38;
+              const ey = cy - R * 0.08;
+              ctx.save();
+              ctx.translate(ex, ey);
+              ctx.scale(1, eyeScaleY);
+              ctx.fillStyle = '#fdf9f3';
+              ctx.beginPath();
+              ctx.arc(0, 0, R * 0.21, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#14091e';
+              ctx.beginPath();
+              ctx.arc(lookX * 0.6, lookY * 0.6, R * 0.12, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(lookX * 0.6 - R * 0.04, lookY * 0.6 - R * 0.04, R * 0.045, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            });
+
+            // Yanak allığı & pembe burun & gülümseme
+            ctx.fillStyle = 'rgba(255, 107, 150, 0.32)';
+            ctx.beginPath(); ctx.ellipse(cx - R * 0.54, cy + R * 0.2, R * 0.16, R * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + R * 0.54, cy + R * 0.2, R * 0.16, R * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#ff6b96';
+            ctx.beginPath();
+            ctx.moveTo(cx - R * 0.09, cy + R * 0.14);
+            ctx.lineTo(cx + R * 0.09, cy + R * 0.14);
+            ctx.lineTo(cx, cy + R * 0.24);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#f5ecff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(cx - R * 0.1, cy + R * 0.26, R * 0.1, 0, Math.PI * 0.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx + R * 0.1, cy + R * 0.26, R * 0.1, Math.PI * 0.15, Math.PI);
+            ctx.stroke();
+
+            // Bıyıklar
+            ctx.strokeStyle = 'rgba(216, 180, 254, 0.7)';
+            ctx.lineWidth = 1.6;
+            [-1, 1].forEach((dir) => {
+              [-0.08, 0.08, 0.24].forEach((off) => {
+                ctx.beginPath();
+                ctx.moveTo(cx + dir * R * 0.58, cy + R * (0.14 + off * 0.5));
+                ctx.lineTo(cx + dir * R * 1.12, cy + R * (0.12 + off));
+                ctx.stroke();
+              });
+            });
+
+            // Dokunuş kalpleri
+            cinemaPointer.taps = cinemaPointer.taps.filter((tp) => elapsed - tp.t < 1500);
+            cinemaPointer.taps.forEach((tp) => {
+              const p = (elapsed - tp.t) / 1500;
+              ctx.globalAlpha = 1 - p;
+              ctx.fillStyle = '#ff4d7e';
+              ctx.font = `700 ${20 + p * 14}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.fillText('♥', tp.x, tp.y - p * 85);
+            });
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 4) ASCII Yılbaşı Kedisi (Satır satır yazılır)
+        if (sceneName === 'asciiChristmasCat') {
+          const lines = [
+            '            *        .       *       ',
+            '       .       /\\        .           ',
+            '              /##\\   *               ',
+            '             /####\\                  ',
+            '            (oooooo)      .          ',
+            '           /\\______/\\                ',
+            '          /  o    o  \\    *          ',
+            '         ( ==  ^  ==  )              ',
+            '          )   \\_/    (               ',
+            '         (            )    .         ',
+            '        ( (  )    (  ) )             ',
+            '       (__(__)____(__)__)            ',
+            '                                     ',
+            '      ~ Mutlu Aralıklar Azra ~       '
+          ];
+          const fs = Math.max(11, Math.min(18, w * 0.032));
+          return (elapsed) => {
+            ctx.fillStyle = '#07040d';
+            ctx.fillRect(0, 0, w, h);
+            ctx.font = `700 ${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const totalChars = Math.floor(elapsed / 26);
+            let acc = 0;
+            const startY = cy - (lines.length * fs * 1.35) / 2;
+
+            lines.forEach((line, idx) => {
+              const visible = Math.max(0, Math.min(line.length, totalChars - acc));
+              acc += line.length;
+              if (visible <= 0) return;
+              const sub = line.slice(0, visible);
+              if (idx >= 1 && idx <= 3) ctx.fillStyle = '#ff3b5c';
+              else if (idx === 4) ctx.fillStyle = '#ffffff';
+              else if (idx === lines.length - 1) ctx.fillStyle = '#e9c993';
+              else ctx.fillStyle = '#e2c8ff';
+              ctx.shadowColor = ctx.fillStyle;
+              ctx.shadowBlur = idx === lines.length - 1 ? 14 : 6;
+              ctx.fillText(sub, cx, startY + idx * fs * 1.35);
+            });
+            ctx.shadowBlur = 0;
+          };
+        }
+
+        // 5) Özel Mektup Açılışı (Zarf açılır, kalpler yükselir)
+        if (sceneName === 'specialLetter') {
+          const ew = Math.min(w * 0.72, 290);
+          const eh = ew * 0.64;
+          const hearts = Array.from({ length: 16 }, (_, i) => ({
+            dx: (Math.random() - 0.5) * ew * 0.7,
+            speed: 0.04 + Math.random() * 0.04,
+            delay: 900 + i * 240,
+            size: 12 + Math.random() * 14
+          }));
+          return (elapsed) => {
+            ctx.fillStyle = '#090412';
+            ctx.fillRect(0, 0, w, h);
+            const openP = Math.min(1, Math.max(0, (elapsed - 400) / 1400));
+            const ease = 1 - Math.pow(1 - openP, 3);
+            const ex = cx - ew / 2;
+            const ey = cy - eh / 2 + 25;
+
+            // Zarf arka gövde
+            ctx.fillStyle = '#2d1646';
+            ctx.strokeStyle = '#d8b4fe';
+            ctx.lineWidth = 2;
+            ctx.fillRect(ex, ey, ew, eh);
+            ctx.strokeRect(ex, ey, ew, eh);
+
+            // İçten yükselen fildişi mektup kağıdı
+            const cardLift = ease * eh * 0.68;
+            ctx.fillStyle = '#fdf9f3';
+            ctx.fillRect(ex + 12, ey + 10 - cardLift, ew - 24, eh - 14);
+            ctx.fillStyle = '#c81d4e';
+            ctx.font = `italic 700 ${Math.max(15, ew * 0.075)}px 'Playfair Display', Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Seni seviyorum Azra', cx, ey + eh * 0.35 - cardLift);
+            ctx.fillStyle = '#581c87';
+            ctx.font = `600 ${Math.max(11, ew * 0.045)}px 'Plus Jakarta Sans', sans-serif`;
+            ctx.fillText('İyi ki hayatımdasın ♥', cx, ey + eh * 0.52 - cardLift);
+
+            // Zarf ön kapakları
+            ctx.fillStyle = '#3b1d5a';
+            ctx.beginPath();
+            ctx.moveTo(ex, ey + eh);
+            ctx.lineTo(cx, ey + eh * 0.45);
+            ctx.lineTo(ex + ew, ey + eh);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Açılan üst kapak
+            ctx.fillStyle = '#4c2473';
+            ctx.beginPath();
+            ctx.moveTo(ex, ey);
+            ctx.lineTo(cx, ey + eh * 0.52 * (1 - ease * 2));
+            ctx.lineTo(ex + ew, ey);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Yükselen kalpler
+            hearts.forEach((ht) => {
+              const dt = elapsed - ht.delay;
+              if (dt <= 0) return;
+              const p = (dt * ht.speed) % 180;
+              ctx.globalAlpha = Math.max(0, 1 - p / 180);
+              ctx.fillStyle = '#ff4d7e';
+              ctx.font = `${ht.size}px sans-serif`;
+              ctx.fillText('♥', cx + ht.dx, ey - p);
+            });
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 6) 3D Spiral Işıklı Yılbaşı Ağacı
+        if (sceneName === 'christmasTree') {
+          const treeH = Math.min(h * 0.56, 360);
+          const baseR = Math.min(w * 0.28, 130);
+          const pts = Array.from({ length: 170 }, (_, i) => {
+            const frac = i / 170;
+            return {
+              frac,
+              ang: frac * Math.PI * 14,
+              r: frac * baseR,
+              color: i % 5 === 0 ? '#ff4d7e' : i % 5 === 1 ? '#e9c993' : i % 5 === 2 ? '#d8b4fe' : '#4ade80'
+            };
+          });
+          return (elapsed) => {
+            ctx.fillStyle = '#05020b';
+            ctx.fillRect(0, 0, w, h);
+            const rot = elapsed * 0.0012;
+            const topY = cy - treeH * 0.5;
+
+            // Tepedeki yıldız
+            ctx.fillStyle = '#fde68a';
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 22;
+            ctx.font = `700 ${Math.max(22, treeH * 0.09)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', cx, topY - 12);
+
+            pts.forEach((p) => {
+              const a = p.ang + rot;
+              const x = cx + Math.cos(a) * p.r;
+              const z = Math.sin(a);
+              const y = topY + p.frac * treeH + z * 8;
+              const size = (1.6 + (z + 1) * 1.4) * (0.7 + p.frac * 0.5);
+              ctx.globalAlpha = 0.35 + (z + 1) * 0.32;
+              ctx.fillStyle = p.color;
+              ctx.shadowColor = p.color;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(x, y, size, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 7) Solmayan Dijital Güller (Matematiksel Gül Buketi)
+        if (sceneName === 'digitalRoses') {
+          const R = Math.min(w * 0.22, h * 0.16, 88);
+          const roses = [
+            { x: cx, y: cy - R * 0.55, r: R, k: 5, c1: '#ff2e63', c2: '#ff85a2', delay: 0 },
+            { x: cx - R * 1.15, y: cy + R * 0.15, r: R * 0.82, k: 4, c1: '#c81d4e', c2: '#ff6b8b', delay: 700 },
+            { x: cx + R * 1.15, y: cy + R * 0.15, r: R * 0.82, k: 6, c1: '#e11d48', c2: '#fda4af', delay: 1300 }
+          ];
+          return (elapsed) => {
+            ctx.fillStyle = '#07030c';
+            ctx.fillRect(0, 0, w, h);
+
+            // Yeşil saplar
+            ctx.strokeStyle = '#396e32';
+            ctx.lineWidth = 3;
+            roses.forEach((rs) => {
+              ctx.beginPath();
+              ctx.moveTo(rs.x, rs.y);
+              ctx.quadraticCurveTo(cx, cy + R * 1.5, cx, cy + R * 2.2);
+              ctx.stroke();
+            });
+
+            // Katman katman açılan güller
+            roses.forEach((rs) => {
+              const dt = Math.max(0, elapsed - rs.delay);
+              const prog = Math.min(1, dt / 2600);
+              if (prog <= 0) return;
+              [1.0, 0.72, 0.44].forEach((layer, li) => {
+                ctx.beginPath();
+                const maxSteps = Math.floor(220 * prog);
+                for (let i = 0; i <= maxSteps; i++) {
+                  const t = (i / 220) * Math.PI * 2;
+                  const rad = rs.r * layer * (0.45 + 0.55 * Math.abs(Math.cos(rs.k * t * 0.5)));
+                  const px = rs.x + Math.cos(t + li * 0.4) * rad;
+                  const py = rs.y + Math.sin(t + li * 0.4) * rad;
+                  if (i === 0) ctx.moveTo(px, py);
+                  else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = li === 0 ? rs.c1 : rs.c2;
+                ctx.lineWidth = li === 0 ? 2.2 : 1.5;
+                ctx.shadowColor = rs.c1;
+                ctx.shadowBlur = 12;
+                ctx.stroke();
+              });
+            });
+            ctx.shadowBlur = 0;
+          };
+        }
+
+        // 8) Kodla Lale Buketi
+        if (sceneName === 'codeTulips') {
+          const baseH = Math.min(h * 0.42, 260);
+          const tulips = [
+            { dx: -95, h: baseH * 0.85, color: '#d8b4fe', delay: 200 },
+            { dx: -45, h: baseH * 0.96, color: '#ff6b96', delay: 500 },
+            { dx: 0, h: baseH * 1.05, color: '#c81d4e', delay: 0 },
+            { dx: 45, h: baseH * 0.95, color: '#f472b6', delay: 650 },
+            { dx: 95, h: baseH * 0.84, color: '#ba8af5', delay: 350 }
+          ];
+          return (elapsed) => {
+            ctx.fillStyle = '#07030c';
+            ctx.fillRect(0, 0, w, h);
+            const bottomY = cy + baseH * 0.58;
+            const scaleX = Math.min(1, w / 340);
+
+            tulips.forEach((tp) => {
+              const dt = Math.max(0, elapsed - tp.delay);
+              const grow = Math.min(1, dt / 1600);
+              const bloom = Math.min(1, Math.max(0, (dt - 1200) / 1100));
+              const tx = cx + tp.dx * scaleX;
+              const ty = bottomY - tp.h * grow;
+
+              // Sap
+              ctx.strokeStyle = '#4e8c45';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(cx, bottomY);
+              ctx.quadraticCurveTo(cx + tp.dx * scaleX * 0.4, bottomY - tp.h * 0.45 * grow, tx, ty);
+              ctx.stroke();
+
+              // Açılan lale taç yaprakları
+              if (bloom > 0) {
+                const sz = 28 * bloom;
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.fillStyle = tp.color;
+                ctx.shadowColor = tp.color;
+                ctx.shadowBlur = 14;
+                [-0.35, 0, 0.35].forEach((rot) => {
+                  ctx.save();
+                  ctx.rotate(rot * bloom);
+                  ctx.beginPath();
+                  ctx.ellipse(0, -sz * 0.65, sz * 0.42, sz * 0.78, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                });
+                ctx.restore();
+              }
+            });
+            ctx.shadowBlur = 0;
+          };
+        }
+
+        // 9) Higanbana / Örümcek Zambağı (Spider Lily)
+        if (sceneName === 'spiderLily') {
+          const R = Math.min(w * 0.34, h * 0.28, 190);
+          return (elapsed) => {
+            ctx.fillStyle = '#040207';
+            ctx.fillRect(0, 0, w, h);
+            const prog = Math.min(1, elapsed / 2600);
+            const sway = Math.sin(elapsed * 0.0015) * 0.04;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(sway);
+
+            // 12 kıvrımlı kırmızı taç yaprak
+            for (let i = 0; i < 12; i++) {
+              const a = (i / 12) * Math.PI * 2;
+              ctx.save();
+              ctx.rotate(a);
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.bezierCurveTo(R * 0.25 * prog, -R * 0.25 * prog, R * 0.75 * prog, -R * 0.1 * prog, R * 0.85 * prog, R * 0.22 * prog);
+              ctx.strokeStyle = i % 2 === 0 ? '#ff2442' : '#c81d4e';
+              ctx.lineWidth = 3.2;
+              ctx.shadowColor = '#ff2442';
+              ctx.shadowBlur = 14;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Uzun ince parlayan polen iplikçikleri
+            const stamenP = Math.min(1, Math.max(0, (elapsed - 900) / 1800));
+            for (let i = 0; i < 18; i++) {
+              const a = (i / 18) * Math.PI * 2 + 0.15;
+              const len = R * (1.05 + (i % 3) * 0.12) * stamenP;
+              const ex = Math.cos(a) * len;
+              const ey = Math.sin(a) * len;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(Math.cos(a + 0.25) * len * 0.6, Math.sin(a + 0.25) * len * 0.6, ex, ey);
+              ctx.strokeStyle = 'rgba(255, 130, 150, 0.72)';
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+
+              if (stamenP > 0.6) {
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.restore();
+            ctx.shadowBlur = 0;
+          };
+        }
+
+        // 10) I Coded You a Rose ❤️ (Büyük ışıltılı gül + ateşböcekleri)
+        const R = Math.min(w * 0.34, h * 0.26, 175);
+        const fireflies = Array.from({ length: 28 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          phase: Math.random() * Math.PI * 2,
+          r: Math.random() * 2 + 0.8
+        }));
+        return (elapsed) => {
+          ctx.fillStyle = '#06020b';
+          ctx.fillRect(0, 0, w, h);
+
+          // Ateşböcekleri
+          fireflies.forEach((f) => {
+            ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(elapsed * 0.002 + f.phase));
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y + Math.sin(elapsed * 0.001 + f.phase) * 14, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          // Maurer gül eğrisi (k=6, d=71)
+          const prog = Math.min(1, elapsed / 4200);
+          const steps = Math.floor(360 * prog);
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const k = (i * 71 * Math.PI) / 180;
+            const r = R * Math.sin(6 * k);
+            const x = cx + r * Math.cos(k);
+            const y = cy + r * Math.sin(k);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(255, 77, 126, 0.78)';
+          ctx.lineWidth = 1.25;
+          ctx.shadowColor = '#c81d4e';
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+
+          if (elapsed > 2200) {
+            ctx.globalAlpha = Math.min(1, (elapsed - 2200) / 1000);
+            ctx.fillStyle = '#fdf9f3';
+            ctx.font = `italic 700 ${Math.max(18, minSide * 0.042)}px 'Playfair Display', Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Senin için kodlandı, Azra ❤️', cx, cy + R + 34);
+          }
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        };
+      }
+
       function playDayVideo(day, onDone) {
-        const src = DAY_VIDEOS[day];
-        if (!src) {
+        const cfg = DAY_VIDEOS[day];
+        if (!cfg) {
           if (typeof onDone === 'function') onDone();
           return;
         }
+        stopDayVideo(false);
+
         const overlay = document.getElementById('videoOverlay');
-        const video = document.getElementById('cinemaVideo');
+        const canvas = document.getElementById('cinemaCanvas');
         const badge = document.getElementById('cinemaDayBadge');
+        const caption = document.getElementById('cinemaCaption');
         const contBtn = document.getElementById('cinemaContinueBtn');
 
         cinemaActive = true;
         cinemaCallback = onDone || null;
-        badge.textContent = `${day} ARALIK • SÜRPRİZ`;
+        cinemaPointer.taps = [];
+        badge.textContent = `${day} ARALIK • KOD SANATI`;
+        caption.textContent = cfg.caption || '';
         contBtn.textContent = onDone ? 'Mektuba Geç →' : 'Kapat';
 
-        video.src = src;
-        video.currentTime = 0;
-        video.muted = false;
-        syncCinemaMuteUI();
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const drawFrame = createArtScene(cfg.scene, ctx, w, h);
+        cinemaStartTs = performance.now();
 
         overlay.classList.remove('hidden');
         requestAnimationFrame(() => overlay.classList.add('is-visible'));
 
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            // Mobil tarayıcı sesli otomatik oynatmayı engellerse sessiz başlat
-            video.muted = true;
-            syncCinemaMuteUI();
-            video.play().catch(() => {});
-          });
+        function tick(ts) {
+          if (!cinemaActive) return;
+          drawFrame(ts - cinemaStartTs);
+          cinemaRaf = requestAnimationFrame(tick);
         }
+        cinemaRaf = requestAnimationFrame(tick);
       }
 
       /* ==========================================================================
@@ -2697,16 +3345,19 @@
           }, reducedMotion ? 10 : 420);
         });
 
-        // Sinematik video kontrolleri
+        // Sinematik kod sanatı kontrolleri & interaktif dokunuş
         document.getElementById('cinemaSkipBtn').addEventListener('click', () => stopDayVideo(true));
         document.getElementById('cinemaContinueBtn').addEventListener('click', () => stopDayVideo(true));
-        document.getElementById('cinemaMuteBtn').addEventListener('click', () => {
-          const video = document.getElementById('cinemaVideo');
-          video.muted = !video.muted;
-          if (!video.muted && video.paused) video.play().catch(() => {});
-          syncCinemaMuteUI();
+        const cinemaCanvasEl = document.getElementById('cinemaCanvas');
+        cinemaCanvasEl.addEventListener('pointermove', (e) => {
+          cinemaPointer.x = e.clientX / Math.max(1, window.innerWidth);
+          cinemaPointer.y = e.clientY / Math.max(1, window.innerHeight);
         });
-        document.getElementById('cinemaVideo').addEventListener('volumechange', syncCinemaMuteUI);
+        cinemaCanvasEl.addEventListener('pointerdown', (e) => {
+          cinemaPointer.x = e.clientX / Math.max(1, window.innerWidth);
+          cinemaPointer.y = e.clientY / Math.max(1, window.innerHeight);
+          cinemaPointer.taps.push({ x: e.clientX, y: e.clientY, t: performance.now() - cinemaStartTs });
+        });
         document.getElementById('replayVideoBtn').addEventListener('click', () => {
           if (activeModalDay !== null && DAY_VIDEOS[activeModalDay]) {
             playDayVideo(activeModalDay, null);
