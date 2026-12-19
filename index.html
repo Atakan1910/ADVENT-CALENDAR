@@ -2440,7 +2440,7 @@
          DAY_INTROS[20] = { type: 'video', src: 'videos/20.mp4', caption: '...' };
          veya özel animasyon: { type: 'heart-languages', caption: '...' } */
       const DAY_INTROS = {
-        19: { type: 'heart-languages', caption: '75 dilde tek bir şey: Seni seviyorum' }
+        19: { type: 'heart-languages', caption: 'Dünyanın her dilinde: Seni seviyorum' }
       };
 
       const LOVE_LANGUAGES_75 = [
@@ -2525,9 +2525,8 @@
 
         const cx = w / 2;
         const cy = h * 0.45;
-        const palette = ['#ff4d7e', '#ff85a2', '#e0aaff', '#ffccd5', '#e6396b', '#f5ecff'];
 
-        // Parametrik kalp eğrisi (kusursuz kalp şekli)
+        // Parametrik kalp eğrisi (kusursuz simetri)
         function heartPoint(t, s) {
           return {
             x: 16 * Math.pow(Math.sin(t), 3) * s,
@@ -2535,95 +2534,75 @@
           };
         }
 
-        const scale = Math.min(w * 0.0265, h * 0.0225, 19);
-        const fontSize = Math.max(9.5, Math.min(12.5, scale * 0.72));
-        ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+        const scale = Math.min(w * 0.0255, h * 0.0215, 18.5);
+        const outerFont = Math.max(10, Math.min(13, scale * 0.72));
+        const innerFont = Math.max(9.5, Math.min(12, scale * 0.65));
+        const centerSize = Math.max(22, Math.min(36, scale * 2.05));
 
-        // Ortadaki parlayan Türkçe "Seni seviyorum" ölçüsü ve güvenli boşluk
-        const centerSize = Math.max(20, Math.min(34, scale * 2.0));
-        ctx.font = `italic 700 ${centerSize}px 'Playfair Display', Georgia, serif`;
-        const centerW = ctx.measureText('Seni seviyorum').width;
-        const centerBox = {
-          l: cx - centerW / 2 - 14,
-          r: cx + centerW / 2 + 14,
-          t: cy - centerSize * 0.78,
-          b: cy + centerSize * 0.78
-        };
-
-        ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
-
-        // İki dikdörtgenin çakışma kontrolü (kesin boşluk garantisi)
-        const placed = [centerBox];
-        const padX = 7;
-        const padY = 4;
-        function overlaps(box) {
-          for (let i = 0; i < placed.length; i++) {
-            const p = placed[i];
-            if (box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t) return true;
-          }
-          return false;
-        }
-
-        const words = LOVE_LANGUAGES_75.filter((t) => t !== 'Seni seviyorum');
-        let wordIdx = 0;
-        const items = [];
-
-        // Dıştan içe 4 kalp halkası: her noktada çakışma yoksa kelimeyi yerleştir
-        const rings = [
-          { factor: 1.0, steps: 96 },
-          { factor: 0.78, steps: 72 },
-          { factor: 0.56, steps: 48 },
-          { factor: 0.36, steps: 30 }
+        // Sol-sağ birebir simetrik kısa/seçkin diller (sıfır çakışma, tertemiz kalp)
+        const OUTER_RING_WORDS = [
+          'I love you', 'Je t\'aime', 'Te amo', 'Ti amo',
+          'Ich liebe dich', 'Eu te amo', '사랑해', '愛してる',
+          '我爱你', 'أحبك', 'Σ\' αγαπώ', 'Te dua',
+          'Volim te', 'Szeretlek', 'Te iubesc', 'Kocham cię',
+          'Miluji tě', 'Jag älskar dig'
         ];
 
-        rings.forEach((ring) => {
-          for (let i = 0; i < ring.steps; i++) {
-            const t = (i / ring.steps) * Math.PI * 2;
-            const pt = heartPoint(t, scale * ring.factor);
-            const px = cx + pt.x;
-            const py = cy + pt.y;
-            const text = words[wordIdx % words.length];
-            const tw = ctx.measureText(text).width;
-            const th = fontSize;
-            const box = {
-              l: px - tw / 2 - padX,
-              r: px + tw / 2 + padX,
-              t: py - th / 2 - padY,
-              b: py + th / 2 + padY
-            };
-            if (!overlaps(box)) {
-              placed.push(box);
-              items.push({
-                text,
-                x: px,
-                y: py,
-                color: palette[items.length % palette.length],
-                size: fontSize,
-                seed: Math.random() * Math.PI * 2
-              });
-              wordIdx++;
-            }
-          }
+        const INNER_RING_WORDS = [
+          'Aşkım', 'T\'estimo', 'Maite zaitut', 'Ljubim te',
+          'Mahal kita', 'Nakupenda', 'Обичам те', 'Волим те',
+          'Mi amas vin', 'Seni sevirem'
+        ];
+
+        const palette = ['#ff5c8a', '#ff8fab', '#f5ecff', '#e0aaff'];
+        const items = [];
+
+        // Dış halka: 18 birebir simetrik nokta
+        OUTER_RING_WORDS.forEach((text, i) => {
+          const t = (i / OUTER_RING_WORDS.length) * Math.PI * 2;
+          const pt = heartPoint(t, scale * 1.0);
+          items.push({
+            text,
+            x: cx + pt.x,
+            y: cy + pt.y,
+            color: i % 2 === 0 ? '#ff6b96' : '#f5ecff',
+            size: outerFont,
+            ring: 'outer',
+            delay: i * 190,
+            seed: i * 0.7
+          });
         });
 
-        // Daha yavaş, sinematik açılış
-        const stepDelay = 175;
-        items.forEach((it, idx) => {
-          it.delay = idx * stepDelay;
+        // İç halka: 10 birebir simetrik nokta (dıştan kaydırılmış açıyla)
+        INNER_RING_WORDS.forEach((text, i) => {
+          const t = ((i + 0.5) / INNER_RING_WORDS.length) * Math.PI * 2;
+          const pt = heartPoint(t, scale * 0.66);
+          // Merkez "Seni seviyorum" yazısıyla çakışmayı önlemek için dikey hafif açma
+          const yPush = Math.abs(pt.y) < centerSize * 0.95 ? (pt.y < 0 ? -centerSize * 0.45 : centerSize * 0.45) : 0;
+          items.push({
+            text,
+            x: cx + pt.x,
+            y: cy + pt.y + yPush,
+            color: palette[i % palette.length],
+            size: innerFont,
+            ring: 'inner',
+            delay: OUTER_RING_WORDS.length * 190 + i * 200,
+            seed: i * 1.1
+          });
         });
 
-        const stars = Array.from({ length: 48 }, () => ({
+        const stars = Array.from({ length: 42 }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: Math.random() * 1.6 + 0.5,
+          r: Math.random() * 1.4 + 0.4,
           phase: Math.random() * Math.PI * 2
         }));
 
         const start = performance.now();
-        const totalRevealMs = items.length * stepDelay + 1000;
+        const totalRevealMs = items[items.length - 1].delay + 1000;
 
         introCaptionTimer = setTimeout(() => captionEl.classList.add('is-ready'), 800);
-        introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 6000);
+        introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 5000);
 
         function render(ts) {
           if (!introActive) return;
@@ -2633,8 +2612,8 @@
           // Yumuşak yıldız tozları
           for (let i = 0; i < stars.length; i++) {
             const s = stars[i];
-            const twinkle = 0.25 + 0.55 * Math.sin(elapsed * 0.002 + s.phase);
-            ctx.globalAlpha = Math.max(0.08, twinkle);
+            const twinkle = 0.22 + 0.5 * Math.sin(elapsed * 0.002 + s.phase);
+            ctx.globalAlpha = Math.max(0.06, twinkle);
             ctx.fillStyle = '#f5ecff';
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -2643,7 +2622,7 @@
 
           // Kalp tamamlandıktan sonra hafif nefes alma (pulse)
           const pulse = elapsed > totalRevealMs
-            ? 1 + 0.025 * Math.sin((elapsed - totalRevealMs) * 0.0032)
+            ? 1 + 0.024 * Math.sin((elapsed - totalRevealMs) * 0.003)
             : 1;
 
           ctx.save();
@@ -2651,50 +2630,59 @@
           ctx.scale(pulse, pulse);
           ctx.translate(-cx, -cy);
 
-          // İnce, ışıklı kalp silueti (kalp şekli her ekranda ve her an net görünsün)
-          const outlineProgress = Math.min(1, elapsed / 2800);
+          // Yumuşak merkez ışığı ve net kalp çerçevesi
+          const outlineProgress = Math.min(1, elapsed / 2600);
           const outlineSteps = Math.floor(140 * outlineProgress);
           if (outlineSteps > 2) {
             ctx.save();
             ctx.beginPath();
             for (let i = 0; i <= outlineSteps; i++) {
               const t = (i / 140) * Math.PI * 2;
-              const p = heartPoint(t, scale * 1.04);
+              const p = heartPoint(t, scale * 1.03);
               if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
               else ctx.lineTo(cx + p.x, cy + p.y);
             }
-            ctx.strokeStyle = 'rgba(255, 77, 126, 0.32)';
+            if (outlineProgress >= 1) {
+              ctx.closePath();
+              const fillGrad = ctx.createRadialGradient(cx, cy, scale * 1.5, cx, cy, scale * 17);
+              fillGrad.addColorStop(0, 'rgba(200, 29, 78, 0.20)');
+              fillGrad.addColorStop(0.65, 'rgba(186, 138, 245, 0.08)');
+              fillGrad.addColorStop(1, 'rgba(20, 9, 30, 0)');
+              ctx.fillStyle = fillGrad;
+              ctx.fill();
+            }
+            ctx.strokeStyle = 'rgba(255, 107, 150, 0.55)';
             ctx.lineWidth = 1.6;
             ctx.shadowColor = '#c81d4e';
             ctx.shadowBlur = 18;
-            ctx.globalAlpha = 0.9;
+            ctx.globalAlpha = 0.95;
             ctx.stroke();
             ctx.restore();
           }
 
-          // Çakışmasız kalp halkalarındaki diller
+          // Tertemiz simetrik halkalardaki diller
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (let i = 0; i < items.length; i++) {
             const it = items[i];
             const localT = elapsed - it.delay;
             if (localT <= 0) continue;
-            const p = Math.min(1, localT / 950);
+            const p = Math.min(1, localT / 900);
             const eased = 1 - Math.pow(1 - p, 3);
-            const yFloat = (1 - eased) * 12 + Math.sin(elapsed * 0.0014 + it.seed) * 1.1;
+            const yFloat = (1 - eased) * 10 + Math.sin(elapsed * 0.0014 + it.seed) * 0.8;
 
-            ctx.globalAlpha = eased * 0.95;
+            ctx.globalAlpha = eased * (it.ring === 'outer' ? 0.96 : 0.84);
             ctx.font = `600 ${it.size}px 'Plus Jakarta Sans', sans-serif`;
             ctx.fillStyle = it.color;
-            ctx.shadowColor = it.color;
-            ctx.shadowBlur = p < 1 ? 16 : 7;
+            ctx.shadowColor = it.color === '#f5ecff' ? '#ba8af5' : '#c81d4e';
+            ctx.shadowBlur = p < 1 ? 14 : 6;
             ctx.fillText(it.text, it.x, it.y + yFloat);
           }
 
           // Ortada parlayan Türkçe "Seni seviyorum"
-          const centerT = Math.max(0, elapsed - 1600);
+          const centerT = Math.max(0, elapsed - 1200);
           if (centerT > 0) {
-            const cp = Math.min(1, centerT / 1400);
+            const cp = Math.min(1, centerT / 1300);
             const ce = 1 - Math.pow(1 - cp, 3);
             ctx.globalAlpha = ce;
             ctx.font = `italic 700 ${centerSize}px 'Playfair Display', Georgia, serif`;
