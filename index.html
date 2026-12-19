@@ -3728,23 +3728,32 @@
             ctx.fillStyle = 'rgba(6, 2, 13, 0.24)';
             ctx.fillRect(0, 0, w, h);
 
-            // Sinematik açılış: ilk 3 roket ardışık fırlar (ortadaki büyük kalp!)
+            // Sinematik açılış + 3 kat daha sık havai fişek gösterisi
             if (elapsed >= nextAutoMs) {
               if (autoIdx === 0) {
-                launchRocket(cx, h * 0.34, true, '#ff3b6b');
-                nextAutoMs = elapsed + 420;
+                launchRocket(cx, h * 0.32, true, '#ff3b6b');
+                nextAutoMs = elapsed + 180;
               } else if (autoIdx === 1) {
-                launchRocket(cx - Math.min(w * 0.24, 150), h * 0.38, false, '#fde047');
-                nextAutoMs = elapsed + 420;
+                launchRocket(cx - Math.min(w * 0.24, 150), h * 0.36, false, '#fde047');
+                nextAutoMs = elapsed + 180;
               } else if (autoIdx === 2) {
-                launchRocket(cx + Math.min(w * 0.24, 150), h * 0.38, false, '#d8b4fe');
-                nextAutoMs = elapsed + 1150;
+                launchRocket(cx + Math.min(w * 0.24, 150), h * 0.36, false, '#d8b4fe');
+                nextAutoMs = elapsed + 220;
+              } else if (autoIdx === 3) {
+                launchRocket(cx - Math.min(w * 0.14, 90), h * 0.26, true, '#fda4af');
+                launchRocket(cx + Math.min(w * 0.14, 90), h * 0.26, true, '#fde047');
+                nextAutoMs = elapsed + 420;
               } else {
                 const isH = autoIdx % 2 === 1;
-                const rx = w * (0.18 + Math.random() * 0.64);
-                const ry = h * (0.2 + Math.random() * 0.34);
+                const rx = w * (0.14 + Math.random() * 0.72);
+                const ry = h * (0.16 + Math.random() * 0.38);
                 launchRocket(rx, ry, isH, fwColors[autoIdx % fwColors.length]);
-                nextAutoMs = elapsed + 1050 + Math.random() * 550;
+                if (autoIdx % 3 === 0) {
+                  const rx2 = w * (0.14 + Math.random() * 0.72);
+                  const ry2 = h * (0.16 + Math.random() * 0.38);
+                  launchRocket(rx2, ry2, !isH, fwColors[(autoIdx + 2) % fwColors.length]);
+                }
+                nextAutoMs = elapsed + 320 + Math.random() * 200;
               }
               autoIdx++;
             }
@@ -3773,6 +3782,7 @@
               }
             }
 
+            if (sparks.length > 900) sparks.splice(0, sparks.length - 900);
             // Patlayan kıvılcımlar
             for (let i = sparks.length - 1; i >= 0; i--) {
               const sp = sparks[i];
