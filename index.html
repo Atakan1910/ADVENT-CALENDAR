@@ -2418,9 +2418,20 @@
         return (item && item.song) || DAILY_SONGS[day] || null;
       }
 
-      /* 20–29 Aralık (+19 Aralık Önizleme) Kod Sanatı Sahneleri */
+      /* 20–29 Aralık Kod Sanatı Sahneleri (+10–19 Aralık geçici önizleme) */
       const DAY_VIDEOS = {
+        // Geçici önizleme (inceleme sonrası silinecek)
+        10: { scene: 'codedRoseLove', caption: 'Senin için kodlandı, Azra ❤️' },
+        11: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
+        12: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş lale buketi 🌷' },
+        13: { scene: 'digitalRoses', caption: 'Hiç solmayacak dijital güller 🌹' },
+        14: { scene: 'christmasTree', caption: 'Işıklı Aralık Ağacımız 🎄' },
+        15: { scene: 'specialLetter', caption: 'Sana özel kodlanmış bir mektup ❤️' },
+        16: { scene: 'asciiChristmasCat', caption: 'ASCII Yılbaşı Kedisi 🐱🎄' },
+        17: { scene: 'cuteCat', caption: 'Ekrana dokun veya parmağını gezdir 🐱' },
+        18: { scene: 'infinityHeart', caption: 'Sonsuza dek ♥️♾️' },
         19: { scene: 'heart75', caption: '75 dilde tek bir şey: Seni seviyorum ❤️' },
+        // Gerçek günler (20–29 Aralık)
         20: { scene: 'heart75', caption: '75 dilde tek bir şey: Seni seviyorum ❤️' },
         21: { scene: 'infinityHeart', caption: 'Sonsuza dek ♥️♾️' },
         22: { scene: 'cuteCat', caption: 'Ekrana dokun veya parmağını gezdir 🐱' },
@@ -2484,13 +2495,15 @@
         const cy = h * 0.46;
         const minSide = Math.min(w, h);
 
-        // 1) 75 Dilde "I love you" Dolu Kırmızı Kalp (Videodakiyle Birebir)
+        // 1) 75 Dilde "I love you" Tam Dolgun Kırmızı Kalp (Videodakiyle Birebir)
         if (sceneName === 'heart75') {
-          const heartR = Math.min(w * 0.42, h * 0.34, 280);
-          const fontSize = Math.max(8.5, Math.min(11.5, heartR * 0.044));
-          const rowStep = fontSize * 1.42;
-          const gapX = Math.max(6, fontSize * 0.7);
+          const heartR = Math.min(w * 0.43, h * 0.35, 300);
+          const fontSize = Math.max(7.8, Math.min(10.2, heartR * 0.036));
+          const rowStep = fontSize * 1.26;
+          const gapX = Math.max(4, fontSize * 0.48);
           ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+
+          const shortFillers = ['♥', 'Amor', 'Aşkım', 'Te amo', 'Ti amo', 'أحبك', '사랑해', '愛してる', 'Te dua', 'T\'amo', '我爱你'];
 
           function insideHeart(nx, ny) {
             const a = nx * nx + ny * ny - 1;
@@ -2499,25 +2512,25 @@
 
           const items = [];
           let wi = 0;
-          for (let py = -heartR * 1.18; py <= heartR * 1.06; py += rowStep) {
+          for (let py = -heartR * 1.22; py <= heartR * 1.04; py += rowStep) {
             const ny = -(py / heartR);
             const segs = [];
             let inS = false;
             let s0 = 0;
-            for (let px = -heartR * 1.25; px <= heartR * 1.25; px += 3) {
+            for (let px = -heartR * 1.26; px <= heartR * 1.26; px += 2) {
               const ok = insideHeart(px / heartR, ny);
               if (ok && !inS) { inS = true; s0 = px; }
-              else if (!ok && inS) { inS = false; segs.push([s0 + 3, px - 3]); }
+              else if (!ok && inS) { inS = false; segs.push([s0 + 1, px - 1]); }
             }
-            if (inS) segs.push([s0 + 3, heartR * 1.25 - 3]);
+            if (inS) segs.push([s0 + 1, heartR * 1.26 - 1]);
 
             segs.forEach(([l, r]) => {
               const avail = r - l;
-              if (avail < 20) return;
+              if (avail < 10) return;
               const row = [];
               let used = 0;
               let guard = 0;
-              while (guard < 32) {
+              while (guard < 45) {
                 guard++;
                 const word = LOVE_75[wi % LOVE_75.length];
                 const tw = ctx.measureText(word).width;
@@ -2526,18 +2539,33 @@
                   row.push({ text: word, tw });
                   used = need;
                   wi++;
-                } else break;
+                } else {
+                  // Uzun kelime sığmadıysa kenarı boş bırakmamak için kısa kelime dene
+                  let filled = false;
+                  for (let k = 0; k < shortFillers.length; k++) {
+                    const fw = shortFillers[(wi + k) % shortFillers.length];
+                    const ftw = ctx.measureText(fw).width;
+                    const fneed = row.length === 0 ? ftw : used + gapX + ftw;
+                    if (fneed <= avail) {
+                      row.push({ text: fw, tw: ftw });
+                      used = fneed;
+                      wi++;
+                      filled = true;
+                      break;
+                    }
+                  }
+                  if (!filled) break;
+                }
               }
               if (!row.length) return;
               let xCur = l + (avail - used) / 2;
               row.forEach((rw) => {
                 const x = cx + xCur + rw.tw / 2;
                 const y = cy + py;
-                // Videodaki gibi sağ üst lobdan başlayıp saat yönünde sırayla belirme
                 const ang = Math.atan2(y - cy, x - cx);
                 const normAng = (ang + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
                 const dist = Math.hypot((x - cx) / heartR, (y - cy) / heartR);
-                const order = normAng * 1.2 + (1 - Math.min(1, dist)) * 1.6;
+                const order = normAng * 1.25 + (1 - Math.min(1, dist)) * 1.5;
                 items.push({
                   text: rw.text,
                   x,
@@ -2552,9 +2580,9 @@
           }
 
           items.sort((a, b) => a.order - b.order);
-          const stepMs = Math.max(55, Math.min(115, 7800 / Math.max(1, items.length)));
+          const stepMs = Math.max(28, Math.min(65, 8200 / Math.max(1, items.length)));
           items.forEach((it, idx) => { it.delay = idx * stepMs; });
-          const totalMs = items.length * stepMs + 900;
+          const totalMs = items.length * stepMs + 800;
 
           return (elapsed) => {
             ctx.fillStyle = '#030205';
