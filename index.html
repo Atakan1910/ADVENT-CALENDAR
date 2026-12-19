@@ -616,6 +616,139 @@
       padding: 1rem 1.1rem;
     }
 
+    /* Sinematik Giriş Sahnesi (75 Dilde Seni Seviyorum Kalbi & Video Altyapısı) */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 48%, #220b2d 0%, #0d0414 55%, #050209 100%);
+      opacity: 0;
+      transition: opacity 0.55s var(--ease-editorial);
+      overflow: hidden;
+    }
+
+    .intro-overlay.is-visible {
+      opacity: 1;
+    }
+
+    .intro-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .intro-video {
+      max-width: min(92vw, 520px);
+      max-height: 78vh;
+      border-radius: 1.25rem;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.82), 0 0 60px rgba(200, 29, 78, 0.25);
+      object-fit: contain;
+    }
+
+    .intro-top-bar {
+      position: fixed;
+      top: 1.1rem;
+      right: 1.1rem;
+      z-index: 72;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .intro-bottom-bar {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 72;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      text-align: center;
+      width: 90vw;
+      max-width: 24rem;
+    }
+
+    .intro-caption {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      color: rgba(245, 236, 255, 0.88);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s var(--ease-editorial);
+    }
+
+    .intro-caption.is-ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.35rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(216, 180, 254, 0.42);
+      background: rgba(36, 17, 54, 0.82);
+      backdrop-filter: blur(10px);
+      color: #fdf9f3;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.5s ease;
+    }
+
+    .intro-btn:hover {
+      background: #c81d4e;
+      border-color: #c81d4e;
+      transform: translateY(-1px);
+    }
+
+    .intro-btn-primary {
+      background: linear-gradient(90deg, #c81d4e 0%, #9f1239 100%);
+      border-color: rgba(233, 201, 147, 0.42);
+      box-shadow: 0 8px 28px rgba(200, 29, 78, 0.42);
+    }
+
+    .intro-btn-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .replay-intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(200, 29, 78, 0.35);
+      background: rgba(200, 29, 78, 0.08);
+      color: #c81d4e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .replay-intro-btn:hover {
+      background: #c81d4e;
+      color: #fdf9f3;
+    }
+
     /* Zarif Kar Yağışı ve Sıçrama Katmanı */
     .snow-canvas {
       position: fixed;
@@ -986,6 +1119,11 @@
           <div id="readContentArea">
             <h2 id="modalTitle" class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#581c87] leading-tight mb-4"></h2>
 
+            <button id="replayIntroBtn" type="button" class="hidden replay-intro-btn">
+              <span aria-hidden="true">♥</span>
+              <span>Sürpriz Sahneyi Tekrar İzle</span>
+            </button>
+
             <p id="modalMessage" class="text-[15px] sm:text-base leading-[1.82] text-[#241332] whitespace-pre-line mb-6"></p>
 
             <!-- ŞİFRELİ SAKLI HEDİYE BLOĞU ('hediye' için) -->
@@ -1185,6 +1323,21 @@
           </div>
         </div>
       </article>
+    </div>
+  </div>
+
+  <!-- Sinematik Giriş Overlay (75 Dilde Seni Seviyorum Kalbi & Video Desteği) -->
+  <div id="introOverlay" class="hidden intro-overlay" role="dialog" aria-modal="true" aria-label="Sürpriz sahne">
+    <canvas id="introCanvas" class="intro-canvas" aria-hidden="true"></canvas>
+    <video id="introVideo" class="hidden intro-video" playsinline controls></video>
+    <div class="intro-top-bar">
+      <button id="introSkipBtn" type="button" class="intro-btn">Geç ✕</button>
+    </div>
+    <div class="intro-bottom-bar">
+      <p id="introCaption" class="intro-caption">75 dilde tek bir şey...</p>
+      <button id="introContinueBtn" type="button" class="intro-btn intro-btn-primary intro-btn-hidden">
+        Mektuba Geç →
+      </button>
     </div>
   </div>
 
@@ -2147,6 +2300,12 @@
         } else {
           songSec.classList.add('hidden');
         }
+
+        // Sinematik giriş/video tekrar izleme butonu
+        const replayBtn = document.getElementById('replayIntroBtn');
+        if (replayBtn) {
+          replayBtn.classList.toggle('hidden', !DAY_INTROS[day]);
+        }
       }
 
       function updateGiftUI(day) {
@@ -2274,6 +2433,240 @@
       function getSongForDay(day) {
         const item = getDayData(day);
         return (item && item.song) || DAILY_SONGS[day] || null;
+      }
+
+      /* Günlük Sinematik Girişler / Videolar
+         Yeni gün eklemek için:
+         DAY_INTROS[20] = { type: 'video', src: 'videos/20.mp4', caption: '...' };
+         veya özel animasyon: { type: 'heart-languages', caption: '...' } */
+      const DAY_INTROS = {
+        19: { type: 'heart-languages', caption: '75 dilde tek bir şey: Seni seviyorum' }
+      };
+
+      const LOVE_LANGUAGES_75 = [
+        'I love you', 'Je t\'aime', 'Te amo', 'Ich liebe dich', 'Ti amo', 'Eu te amo',
+        'Я тебя люблю', '愛してる', '사랑해', '我爱你', 'أحبك', 'Σ\' αγαπώ',
+        'Ik hou van jou', 'Jag älskar dig', 'Jeg elsker dig', 'Jeg elsker deg',
+        'Minä rakastan sinua', 'Kocham cię', 'Miluji tě', 'Ľúbim ťa', 'Szeretlek',
+        'Te iubesc', 'Обичам те', 'Волим те', 'Volim te', 'Ljubim te', 'Te dua',
+        'T\'estimo', 'Maite zaitut', 'Ma armastan sind', 'Es tevi mīlu', 'Aš tave myliu',
+        'Я тебе кохаю', 'Я цябе кахаю', 'მიყვარხარ', 'Ես քեզ սիրում եմ', 'Mən səni sevirəm',
+        'Мен сені жақсы көремін', 'Men seni sevaman', 'मैं तुमसे प्यार करता हूँ',
+        'আমি তোমায় ভালোবাসি', 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ', 'நான் உன்னை காதலிக்கிறேன்',
+        'నేను నిన్ను ప్రేమిస్తున్నాను', 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ', 'ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു',
+        'मी तुझ्यावर प्रेम करतो', 'હું તને પ્રેમ કરું છું', 'Anh yêu em', 'ฉันรักคุณ',
+        'Aku cinta kamu', 'Saya cinta padamu', 'Mahal kita', 'Nakupenda', 'Ngiyakuthanda',
+        'Ek het jou lief', 'Ahabak', 'Ani ohev otach', 'Doostet daram', 'زه تا سره مینه لرم',
+        'Mo nifẹ rẹ', 'Ina son ki', 'Mwen renmen ou', 'Ndinokuda', 'Kea u rata',
+        'Aloha wau iā ʻoe', 'Kei te aroha au ki a koe', 'Ti voglio bene', 'Ég elska þig',
+        'T\'aimi', 'Rwy\'n dy garu di', 'Tá grá agam duit', 'Mi amas vin', 'Seni sevirem',
+        'Seni seviyorum'
+      ];
+
+      let introRafId = null;
+      let introCaptionTimer = null;
+      let introReadyTimer = null;
+      let introCallback = null;
+      let introActive = false;
+
+      function stopIntro(runCallback) {
+        introActive = false;
+        if (introRafId) {
+          cancelAnimationFrame(introRafId);
+          introRafId = null;
+        }
+        if (introCaptionTimer) {
+          clearTimeout(introCaptionTimer);
+          introCaptionTimer = null;
+        }
+        if (introReadyTimer) {
+          clearTimeout(introReadyTimer);
+          introReadyTimer = null;
+        }
+
+        const overlay = document.getElementById('introOverlay');
+        const video = document.getElementById('introVideo');
+        const canvas = document.getElementById('introCanvas');
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          video.classList.add('hidden');
+        }
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.remove('hidden');
+        }
+
+        if (overlay) {
+          overlay.classList.remove('is-visible');
+          setTimeout(() => {
+            if (!introActive) overlay.classList.add('hidden');
+          }, reducedMotion ? 10 : 420);
+        }
+
+        const cb = introCallback;
+        introCallback = null;
+        if (runCallback && typeof cb === 'function') cb();
+      }
+
+      function startHeartLanguagesCanvas(captionEl, continueBtn) {
+        const canvas = document.getElementById('introCanvas');
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cx = w / 2;
+        const cy = h * 0.46;
+        const scale = Math.min(w, h) * 0.0235;
+        const count = LOVE_LANGUAGES_75.length;
+
+        // Kalp çevresine 3 katmanlı (dış, orta, iç) doğal yerleşim
+        const items = LOVE_LANGUAGES_75.map((text, idx) => {
+          const layer = idx < 40 ? 1.0 : idx < 63 ? 0.72 : 0.44;
+          const layerIdx = idx < 40 ? idx : idx < 63 ? idx - 40 : idx - 63;
+          const layerTotal = idx < 40 ? 40 : idx < 63 ? 23 : 12;
+          const t = (layerIdx / layerTotal) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3) * scale * layer;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale * layer;
+          const palette = ['#ff4d7e', '#ff85a2', '#e0aaff', '#ffccd5', '#c81d4e', '#f5ecff'];
+          return {
+            text,
+            x: cx + hx,
+            y: cy + hy,
+            color: palette[idx % palette.length],
+            size: layer === 1 ? Math.max(9.5, Math.min(12.5, scale * 0.72)) : layer === 0.72 ? Math.max(9, Math.min(11.5, scale * 0.65)) : Math.max(8.5, Math.min(11, scale * 0.6)),
+            delay: idx * 85,
+            seed: Math.random() * Math.PI * 2
+          };
+        });
+
+        const stars = Array.from({ length: 48 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.01
+        }));
+
+        const start = performance.now();
+        const totalRevealMs = count * 85 + 600;
+
+        introCaptionTimer = setTimeout(() => captionEl.classList.add('is-ready'), 550);
+        introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 3200);
+
+        function render(ts) {
+          if (!introActive) return;
+          const elapsed = ts - start;
+          ctx.clearRect(0, 0, w, h);
+
+          // Yumuşak yıldız tozları
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const twinkle = 0.25 + 0.55 * Math.sin(elapsed * 0.002 + s.phase);
+            ctx.globalAlpha = Math.max(0.08, twinkle);
+            ctx.fillStyle = '#f5ecff';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Kalp tamamlandıktan sonra hafif nefes alma (pulse)
+          const pulse = elapsed > totalRevealMs
+            ? 1 + 0.028 * Math.sin((elapsed - totalRevealMs) * 0.0038)
+            : 1;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(pulse, pulse);
+          ctx.translate(-cx, -cy);
+
+          // 75 dilde Seni seviyorum
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const localT = elapsed - it.delay;
+            if (localT <= 0) continue;
+            const p = Math.min(1, localT / 520);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const yFloat = (1 - eased) * 14 + Math.sin(elapsed * 0.0018 + it.seed) * 1.4;
+
+            ctx.globalAlpha = eased * (0.72 + 0.28 * (i / items.length));
+            ctx.font = `600 ${it.size}px 'Plus Jakarta Sans', sans-serif`;
+            ctx.fillStyle = it.color;
+            ctx.shadowColor = it.color;
+            ctx.shadowBlur = p < 1 ? 14 : 8;
+            ctx.fillText(it.text, it.x, it.y + yFloat);
+          }
+
+          // Ortada parlayan Türkçe "Seni seviyorum"
+          const centerT = Math.max(0, elapsed - 950);
+          if (centerT > 0) {
+            const cp = Math.min(1, centerT / 900);
+            const ce = 1 - Math.pow(1 - cp, 3);
+            const centerSize = Math.max(20, Math.min(34, scale * 2.15));
+            ctx.globalAlpha = ce;
+            ctx.font = `italic 700 ${centerSize}px 'Playfair Display', Georgia, serif`;
+            ctx.fillStyle = '#fdf9f3';
+            ctx.shadowColor = '#c81d4e';
+            ctx.shadowBlur = 24;
+            ctx.fillText('Seni seviyorum', cx, cy);
+          }
+
+          ctx.restore();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+          introRafId = requestAnimationFrame(render);
+        }
+
+        introRafId = requestAnimationFrame(render);
+      }
+
+      function playIntroForDay(day, onDone) {
+        const cfg = DAY_INTROS[day];
+        if (!cfg) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+
+        stopIntro(false);
+        introActive = true;
+        introCallback = onDone || null;
+
+        const overlay = document.getElementById('introOverlay');
+        const canvas = document.getElementById('introCanvas');
+        const video = document.getElementById('introVideo');
+        const captionEl = document.getElementById('introCaption');
+        const continueBtn = document.getElementById('introContinueBtn');
+
+        captionEl.textContent = cfg.caption || '';
+        captionEl.classList.remove('is-ready');
+        continueBtn.classList.add('intro-btn-hidden');
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => overlay.classList.add('is-visible'));
+
+        if (cfg.type === 'video' && cfg.src) {
+          canvas.classList.add('hidden');
+          video.classList.remove('hidden');
+          video.src = cfg.src;
+          video.currentTime = 0;
+          video.play().catch(() => {});
+          introCaptionTimer = setTimeout(() => captionEl.classList.add('is-ready'), 350);
+          introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 1800);
+          video.onended = () => continueBtn.classList.remove('intro-btn-hidden');
+        } else {
+          video.classList.add('hidden');
+          canvas.classList.remove('hidden');
+          startHeartLanguagesCanvas(captionEl, continueBtn);
+        }
       }
 
       /* ==========================================================================
@@ -2442,18 +2835,36 @@
               state.opened.push(day);
               persistAllState();
             }
-            document.getElementById('sealedView').classList.add('hidden');
-            document.getElementById('letterView').classList.remove('hidden');
-            populateLetter(day);
-            updateStats();
-            renderCalendar();
-            document.getElementById('modalTitle').focus({ preventScroll: true });
 
-            const dayObj = getDayData(day);
-            if (day === 31 || dayObj.type === 'final') {
-              fireConfetti(true);
+            const showLetter = () => {
+              document.getElementById('sealedView').classList.add('hidden');
+              document.getElementById('letterView').classList.remove('hidden');
+              populateLetter(day);
+              updateStats();
+              renderCalendar();
+              document.getElementById('modalTitle').focus({ preventScroll: true });
+
+              const dayObj = getDayData(day);
+              if (day === 31 || dayObj.type === 'final') {
+                fireConfetti(true);
+              }
+            };
+
+            if (DAY_INTROS[day]) {
+              playIntroForDay(day, showLetter);
+            } else {
+              showLetter();
             }
           }, reducedMotion ? 10 : 420);
+        });
+
+        // Sinematik giriş kontrolleri
+        document.getElementById('introSkipBtn').addEventListener('click', () => stopIntro(true));
+        document.getElementById('introContinueBtn').addEventListener('click', () => stopIntro(true));
+        document.getElementById('replayIntroBtn').addEventListener('click', () => {
+          if (activeModalDay !== null && DAY_INTROS[activeModalDay]) {
+            playIntroForDay(activeModalDay, null);
+          }
         });
 
         // Şifreli Hediye Kilidi Açma
@@ -2577,8 +2988,12 @@
         document.getElementById('prevDayBtn').addEventListener('click', () => navigateModal(-1));
         document.getElementById('nextDayBtn').addEventListener('click', () => navigateModal(1));
 
-        // Klavye kısayolları (Giriş Ekranı + Gün Modalı + Anı Defteri)
+        // Klavye kısayolları (Giriş Ekranı + Sinematik Sahne + Gün Modalı + Anı Defteri)
         document.addEventListener('keydown', (e) => {
+          if (introActive) {
+            if (e.key === 'Escape') { e.preventDefault(); stopIntro(true); }
+            return;
+          }
           const gate = document.getElementById('accessGate');
           if (!gate.classList.contains('hidden')) {
             if (e.key === 'Tab') trapFocusIn(gate, e);
