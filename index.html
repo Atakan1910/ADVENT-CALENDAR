@@ -3424,9 +3424,9 @@
           };
         }
 
-        // 10) Geometrik Işık İplikleriyle Örülen Kalp (String-Art / Maurer Stili Kalp + Ateşböcekleri)
+        // 10) Sıkı İlmekli Geometrik Işık Kalbi (960 İlmeklik 3 Katmanlı String-Art Kalp + Ateşböcekleri)
         const s = Math.min(w * 0.025, h * 0.021, 17.5);
-        const N = 240;
+        const N = 360;
         const heartPts = Array.from({ length: N }, (_, i) => {
           const t = (i / N) * Math.PI * 2;
           return {
@@ -3441,13 +3441,19 @@
           r: Math.random() * 2 + 0.8
         }));
 
+        const weaveLayers = [
+          { count: N, mult: 73, startMs: 0, durMs: 3600, color: 'rgba(200, 29, 78, 0.30)', lw: 0.9, blur: 10, shadow: '#c81d4e' },
+          { count: N, mult: 113, startMs: 1400, durMs: 3800, color: 'rgba(255, 95, 140, 0.24)', lw: 0.85, blur: 12, shadow: '#ff4d7e' },
+          { count: 240, mult: 41, startMs: 3000, durMs: 3200, color: 'rgba(233, 201, 147, 0.18)', lw: 0.75, blur: 8, shadow: '#e9c993' }
+        ];
+
         return (elapsed) => {
           ctx.fillStyle = '#06020b';
           ctx.fillRect(0, 0, w, h);
 
           // Sıcak merkez aura
           const cg = ctx.createRadialGradient(cx, cy, 6, cx, cy, s * 18);
-          cg.addColorStop(0, 'rgba(200, 29, 78, 0.28)');
+          cg.addColorStop(0, 'rgba(200, 29, 78, 0.30)');
           cg.addColorStop(1, 'rgba(6, 2, 11, 0)');
           ctx.fillStyle = cg;
           ctx.fillRect(0, 0, w, h);
@@ -3462,23 +3468,28 @@
           });
           ctx.globalAlpha = 1;
 
-          // Maurer / String-Art yakut kalp örgüsü (her noktadan 73 adım ileri bağlanarak kalbi örer)
-          const prog = Math.min(1, elapsed / 4400);
-          const totalLines = Math.floor(N * prog);
-          ctx.beginPath();
-          for (let i = 0; i < totalLines; i++) {
-            const p1 = heartPts[i];
-            const p2 = heartPts[(i * 73) % N];
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-          }
-          ctx.strokeStyle = 'rgba(255, 77, 126, 0.36)';
-          ctx.lineWidth = 1.05;
-          ctx.shadowColor = '#c81d4e';
-          ctx.shadowBlur = 14;
-          ctx.stroke();
+          // 3 katmanlı sıkı ilmekli string-art kalp örgüsü (toplam 960 ilmek)
+          weaveLayers.forEach((ly) => {
+            const dt = elapsed - ly.startMs;
+            if (dt <= 0) return;
+            const prog = Math.min(1, dt / ly.durMs);
+            const lines = Math.floor(ly.count * prog);
+            if (lines <= 0) return;
+            ctx.beginPath();
+            for (let i = 0; i < lines; i++) {
+              const p1 = heartPts[i % N];
+              const p2 = heartPts[(i * ly.mult) % N];
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+            }
+            ctx.strokeStyle = ly.color;
+            ctx.lineWidth = ly.lw;
+            ctx.shadowColor = ly.shadow;
+            ctx.shadowBlur = ly.blur;
+            ctx.stroke();
+          });
 
-          // İkinci katman: Parlak altın-pembe dış kalp konturu
+          // Parlak altın dış kalp konturu
           const outlineSteps = Math.floor(N * Math.min(1, elapsed / 2800));
           if (outlineSteps > 2) {
             ctx.beginPath();
@@ -3487,7 +3498,7 @@
               if (i === 0) ctx.moveTo(p.x, p.y);
               else ctx.lineTo(p.x, p.y);
             }
-            ctx.strokeStyle = 'rgba(233, 201, 147, 0.82)';
+            ctx.strokeStyle = 'rgba(233, 201, 147, 0.86)';
             ctx.lineWidth = 1.9;
             ctx.shadowColor = '#e9c993';
             ctx.shadowBlur = 14;
