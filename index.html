@@ -2705,7 +2705,7 @@
           };
         }
 
-        // 2) ♥️♾️ Sonsuzluk & Kalp Neon Işık Şeridi + Yörünge Parçacıkları
+        // 2) ♥️♾️ Sonsuzluk & Kalp (Sinematik Kıvılcım Doğuşu + Kuyruklu Çizim + Kalp Birleşimi)
         if (sceneName === 'infinityHeart') {
           const R = Math.min(w * 0.38, h * 0.28, 240);
           const dust = Array.from({ length: 85 }, (_, i) => ({
@@ -2713,45 +2713,93 @@
             speed: 0.0007 + (i % 5) * 0.00018,
             size: 1.2 + (i % 3) * 0.9,
             off: (Math.random() - 0.5) * 14,
+            delay: 1300 + (i % 25) * 55,
             color: i % 3 === 0 ? '#fde68a' : i % 3 === 1 ? '#d8b4fe' : '#ff4d7e'
           }));
+
+          function lemPt(t) {
+            const d = 1 + Math.sin(t) * Math.sin(t);
+            return {
+              x: cx + (R * Math.cos(t)) / d,
+              y: cy + (R * 0.72 * Math.sin(t) * Math.cos(t)) / d
+            };
+          }
+
           return (elapsed) => {
             ctx.fillStyle = '#05020b';
             ctx.fillRect(0, 0, w, h);
 
-            const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, R * 1.3);
-            glow.addColorStop(0, 'rgba(200, 29, 78, 0.22)');
-            glow.addColorStop(0.55, 'rgba(139, 92, 246, 0.08)');
+            // Aşama 1: Merkezde doğan kıvılcım + genişleyen ışık halkası (0–1.2 sn)
+            const introFade = Math.min(1, elapsed / 1200);
+            const glow = ctx.createRadialGradient(cx, cy, 6, cx, cy, R * (0.4 + 0.95 * introFade));
+            glow.addColorStop(0, `rgba(200, 29, 78, ${0.26 * introFade})`);
+            glow.addColorStop(0.55, `rgba(139, 92, 246, ${0.1 * introFade})`);
             glow.addColorStop(1, 'rgba(5, 2, 11, 0)');
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, w, h);
 
-            // Neon Sonsuzluk Şeridi (Lemniscate)
-            const drawProg = Math.min(1, elapsed / 2600);
-            const segs = Math.floor(180 * drawProg);
-            if (segs > 2) {
+            if (elapsed < 1200) {
+              const rp = elapsed / 1200;
+              const re = 1 - Math.pow(1 - rp, 3);
+              ctx.strokeStyle = `rgba(216, 180, 254, ${(1 - rp) * 0.75})`;
+              ctx.lineWidth = 2 * (1 - rp) + 0.5;
+              ctx.beginPath();
+              ctx.arc(cx, cy, R * 0.85 * re, 0, Math.PI * 2);
+              ctx.stroke();
+
+              ctx.fillStyle = '#fff5f7';
+              ctx.shadowColor = '#ff4d7e';
+              ctx.shadowBlur = 24;
+              ctx.globalAlpha = 1 - rp * 0.75;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 4 + (1 - rp) * 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+              ctx.shadowBlur = 0;
+            }
+
+            // Aşama 2: Kuyruklu ışık başıyla çizilen Neon Sonsuzluk Şeridi (0.45–2.95 sn)
+            const drawProg = Math.min(1, Math.max(0, (elapsed - 450) / 2500));
+            const drawEase = 1 - Math.pow(1 - drawProg, 2.2);
+            const segs = Math.floor(180 * drawEase);
+            if (segs > 1) {
               ctx.beginPath();
               for (let i = 0; i <= segs; i++) {
-                const t = (i / 180) * Math.PI * 2;
-                const d = 1 + Math.sin(t) * Math.sin(t);
-                const x = cx + (R * Math.cos(t)) / d;
-                const y = cy + (R * 0.72 * Math.sin(t) * Math.cos(t)) / d;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
+                const pt = lemPt((i / 180) * Math.PI * 2);
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
               }
-              ctx.strokeStyle = 'rgba(216, 180, 254, 0.55)';
+              ctx.strokeStyle = 'rgba(216, 180, 254, 0.58)';
               ctx.lineWidth = 2.6;
               ctx.shadowColor = '#ba8af5';
               ctx.shadowBlur = 18;
               ctx.stroke();
+
+              // Çizim sürerken önde parlayan ışık ucu (comet head)
+              if (drawProg < 1) {
+                const head = lemPt(drawEase * Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#e9c993';
+                ctx.shadowBlur = 24;
+                ctx.beginPath();
+                ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
 
-            // Yörüngede akan ışıklı parçacıklar
+            // Aşama 3: Merkezden yörüngeye açılan 85 ışık parçacığı
             dust.forEach((p) => {
+              const dt = elapsed - p.delay;
+              if (dt <= 0) return;
+              const fly = Math.min(1, dt / 1100);
+              const fe = 1 - Math.pow(1 - fly, 3);
               const t = p.t + elapsed * p.speed;
-              const d = 1 + Math.sin(t) * Math.sin(t);
-              const x = cx + (R * Math.cos(t)) / d + Math.cos(t * 3) * p.off * 0.35;
-              const y = cy + (R * 0.72 * Math.sin(t) * Math.cos(t)) / d + Math.sin(t * 3) * p.off * 0.35;
+              const target = lemPt(t);
+              const tx = target.x + Math.cos(t * 3) * p.off * 0.35;
+              const ty = target.y + Math.sin(t * 3) * p.off * 0.35;
+              const x = cx + (tx - cx) * fe;
+              const y = cy + (ty - cy) * fe;
+              ctx.globalAlpha = fe;
               ctx.fillStyle = p.color;
               ctx.shadowColor = p.color;
               ctx.shadowBlur = 10;
@@ -2759,28 +2807,42 @@
               ctx.arc(x, y, p.size, 0, Math.PI * 2);
               ctx.fill();
             });
+            ctx.globalAlpha = 1;
 
-            // Kalp yörüngesi + atan merkez kalp
-            const hs = R * 0.042;
-            const heartBeat = 1 + 0.08 * Math.pow(Math.sin(elapsed * 0.004), 4);
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(heartBeat, heartBeat);
-            ctx.beginPath();
-            for (let i = 0; i <= 120; i++) {
-              const t = (i / 120) * Math.PI * 2;
-              const x = 16 * Math.pow(Math.sin(t), 3) * hs;
-              const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hs;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+            // Aşama 4: İki yandan çizilerek birleşen ve ardından atan merkez kalp (1.7–3.4 sn)
+            const heartProg = Math.min(1, Math.max(0, (elapsed - 1700) / 1700));
+            if (heartProg > 0) {
+              const he = 1 - Math.pow(1 - heartProg, 3);
+              const hs = R * 0.042;
+              const heartBeat = heartProg >= 1 ? 1 + 0.085 * Math.pow(Math.sin((elapsed - 3400) * 0.004), 4) : 1;
+              const hSteps = Math.floor(120 * he);
+
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.scale(heartBeat, heartBeat);
+              ctx.beginPath();
+              for (let i = 0; i <= hSteps; i++) {
+                const t = (i / 120) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3) * hs;
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hs;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              if (heartProg >= 1) ctx.closePath();
+              ctx.strokeStyle = '#ff4d7e';
+              ctx.lineWidth = 2.4;
+              ctx.shadowColor = '#ff2e63';
+              ctx.shadowBlur = heartProg < 1 ? 24 : 18;
+              ctx.stroke();
+
+              // Kalp kapandığı anda yumuşak ışık flaşı
+              if (elapsed > 3350 && elapsed < 4300) {
+                const fp = (elapsed - 3350) / 950;
+                ctx.fillStyle = `rgba(255, 77, 126, ${(1 - fp) * 0.28})`;
+                ctx.fill();
+              }
+              ctx.restore();
             }
-            ctx.closePath();
-            ctx.strokeStyle = '#ff4d7e';
-            ctx.lineWidth = 2.2;
-            ctx.shadowColor = '#ff2e63';
-            ctx.shadowBlur = 20;
-            ctx.stroke();
-            ctx.restore();
             ctx.shadowBlur = 0;
           };
         }
