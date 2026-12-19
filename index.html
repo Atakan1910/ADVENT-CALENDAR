@@ -2527,100 +2527,87 @@
         const cy = h * 0.45;
         const palette = ['#ff4d7e', '#ff85a2', '#e0aaff', '#ffccd5', '#e6396b', '#f5ecff'];
 
-        // Kalp içi koordinat testi: (nx, ny) yukarı pozitif, (nx^2 + ny^2 - 1)^3 - nx^2*ny^3 <= 0
-        function inHeart(nx, ny) {
-          const a = nx * nx + ny * ny - 1;
-          return a * a * a - nx * nx * ny * ny * ny <= 0;
+        // Parametrik kalp eğrisi (kusursuz kalp şekli)
+        function heartPoint(t, s) {
+          return {
+            x: 16 * Math.pow(Math.sin(t), 3) * s,
+            y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s
+          };
         }
 
-        // Ortadaki parlayan Türkçe "Seni seviyorum" ölçüsü ve güvenli boşluk alanı
-        const centerSize = Math.max(20, Math.min(34, Math.min(w, h) * 0.048));
-        ctx.font = `italic 700 ${centerSize}px 'Playfair Display', Georgia, serif`;
-        const centerMetrics = ctx.measureText('Seni seviyorum');
-        const safeHalfW = centerMetrics.width * 0.56 + 12;
-        const safeHalfH = centerSize * 0.92;
+        const scale = Math.min(w * 0.0265, h * 0.0225, 19);
+        const fontSize = Math.max(9.5, Math.min(12.5, scale * 0.72));
+        ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
 
-        // Kalp boyutunu ekran boyutuna göre ayarla (yazılar asla taşmasın veya iç içe girmesin)
-        const heartHalfW = Math.min(w * 0.44, h * 0.36, 360);
-        const heartHalfH = heartHalfW * 0.94;
-        const fontSize = Math.max(8.5, Math.min(12, heartHalfW * 0.036));
-        const rowStep = fontSize * 1.62;
-        const gapX = Math.max(10, fontSize * 1.05);
+        // Ortadaki parlayan Türkçe "Seni seviyorum" ölçüsü ve güvenli boşluk
+        const centerSize = Math.max(20, Math.min(34, scale * 2.0));
+        ctx.font = `italic 700 ${centerSize}px 'Playfair Display', Georgia, serif`;
+        const centerW = ctx.measureText('Seni seviyorum').width;
+        const centerBox = {
+          l: cx - centerW / 2 - 14,
+          r: cx + centerW / 2 + 14,
+          t: cy - centerSize * 0.78,
+          b: cy + centerSize * 0.78
+        };
 
         ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
 
-        // Önce kısa kelimeleri değil, doğal sırayla karıştırılmış ama tekrarsız listeyi kullan
-        const words = LOVE_LANGUAGES_75.filter((t) => t !== 'Seni seviyorum');
-        let wordCursor = 0;
-
-        // Satır satır kalbin sol-sağ sınırları içinde sıfır çakışmalı yerleşim
-        const items = [];
-        const yMin = -heartHalfH * 0.96;
-        const yMax = heartHalfH * 1.12;
-        const scanStep = 4;
-
-        for (let py = yMin; py <= yMax; py += rowStep) {
-          const ny = -(py / heartHalfH);
-          // Bu satırdaki kalp içi yatay aralıkları (segmentleri) bul
-          const segments = [];
-          let inSeg = false;
-          let segStart = 0;
-          for (let px = -heartHalfW * 1.2; px <= heartHalfW * 1.2; px += scanStep) {
-            const nx = px / heartHalfW;
-            const inside = inHeart(nx, ny);
-            const inCenterSafe = Math.abs(px) < safeHalfW && Math.abs(py) < safeHalfH;
-            const allowed = inside && !inCenterSafe;
-            if (allowed && !inSeg) {
-              inSeg = true;
-              segStart = px;
-            } else if (!allowed && inSeg) {
-              inSeg = false;
-              segments.push([segStart + 6, px - 6]);
-            }
+        // İki dikdörtgenin çakışma kontrolü (kesin boşluk garantisi)
+        const placed = [centerBox];
+        const padX = 7;
+        const padY = 4;
+        function overlaps(box) {
+          for (let i = 0; i < placed.length; i++) {
+            const p = placed[i];
+            if (box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t) return true;
           }
-          if (inSeg) segments.push([segStart + 6, heartHalfW * 1.2 - 6]);
+          return false;
+        }
 
-          // Her segmentin içine kelimeleri ölçerek sığdır (asla taşma / çakışma olmaz)
-          segments.forEach(([sLeft, sRight]) => {
-            const availW = sRight - sLeft;
-            if (availW < 34) return;
+        const words = LOVE_LANGUAGES_75.filter((t) => t !== 'Seni seviyorum');
+        let wordIdx = 0;
+        const items = [];
 
-            const rowWords = [];
-            let usedW = 0;
-            let guard = 0;
-            while (guard < 40) {
-              guard++;
-              const candidate = words[wordCursor % words.length];
-              const cw = ctx.measureText(candidate).width;
-              const needed = rowWords.length === 0 ? cw : usedW + gapX + cw;
-              if (needed <= availW) {
-                rowWords.push({ text: candidate, width: cw });
-                usedW = needed;
-                wordCursor++;
-              } else {
-                break;
-              }
-            }
+        // Dıştan içe 4 kalp halkası: her noktada çakışma yoksa kelimeyi yerleştir
+        const rings = [
+          { factor: 1.0, steps: 96 },
+          { factor: 0.78, steps: 72 },
+          { factor: 0.56, steps: 48 },
+          { factor: 0.36, steps: 30 }
+        ];
 
-            if (!rowWords.length) return;
-            // Segment içinde yatay olarak ortala
-            let xCursor = sLeft + (availW - usedW) / 2;
-            rowWords.forEach((rw) => {
+        rings.forEach((ring) => {
+          for (let i = 0; i < ring.steps; i++) {
+            const t = (i / ring.steps) * Math.PI * 2;
+            const pt = heartPoint(t, scale * ring.factor);
+            const px = cx + pt.x;
+            const py = cy + pt.y;
+            const text = words[wordIdx % words.length];
+            const tw = ctx.measureText(text).width;
+            const th = fontSize;
+            const box = {
+              l: px - tw / 2 - padX,
+              r: px + tw / 2 + padX,
+              t: py - th / 2 - padY,
+              b: py + th / 2 + padY
+            };
+            if (!overlaps(box)) {
+              placed.push(box);
               items.push({
-                text: rw.text,
-                x: cx + xCursor + rw.width / 2,
-                y: cy + py,
+                text,
+                x: px,
+                y: py,
                 color: palette[items.length % palette.length],
                 size: fontSize,
                 seed: Math.random() * Math.PI * 2
               });
-              xCursor += rw.width + gapX;
-            });
-          });
-        }
+              wordIdx++;
+            }
+          }
+        });
 
-        // Daha yavaş, sinematik ve doğal sıra ile belirme
-        const stepDelay = 165;
+        // Daha yavaş, sinematik açılış
+        const stepDelay = 175;
         items.forEach((it, idx) => {
           it.delay = idx * stepDelay;
         });
@@ -2633,10 +2620,10 @@
         }));
 
         const start = performance.now();
-        const totalRevealMs = items.length * stepDelay + 900;
+        const totalRevealMs = items.length * stepDelay + 1000;
 
         introCaptionTimer = setTimeout(() => captionEl.classList.add('is-ready'), 800);
-        introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 6500);
+        introReadyTimer = setTimeout(() => continueBtn.classList.remove('intro-btn-hidden'), 6000);
 
         function render(ts) {
           if (!introActive) return;
@@ -2664,27 +2651,48 @@
           ctx.scale(pulse, pulse);
           ctx.translate(-cx, -cy);
 
-          // Çakışmasız satır satır 75 dilde Seni seviyorum
+          // İnce, ışıklı kalp silueti (kalp şekli her ekranda ve her an net görünsün)
+          const outlineProgress = Math.min(1, elapsed / 2800);
+          const outlineSteps = Math.floor(140 * outlineProgress);
+          if (outlineSteps > 2) {
+            ctx.save();
+            ctx.beginPath();
+            for (let i = 0; i <= outlineSteps; i++) {
+              const t = (i / 140) * Math.PI * 2;
+              const p = heartPoint(t, scale * 1.04);
+              if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
+              else ctx.lineTo(cx + p.x, cy + p.y);
+            }
+            ctx.strokeStyle = 'rgba(255, 77, 126, 0.32)';
+            ctx.lineWidth = 1.6;
+            ctx.shadowColor = '#c81d4e';
+            ctx.shadowBlur = 18;
+            ctx.globalAlpha = 0.9;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Çakışmasız kalp halkalarındaki diller
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (let i = 0; i < items.length; i++) {
             const it = items[i];
             const localT = elapsed - it.delay;
             if (localT <= 0) continue;
-            const p = Math.min(1, localT / 900);
+            const p = Math.min(1, localT / 950);
             const eased = 1 - Math.pow(1 - p, 3);
             const yFloat = (1 - eased) * 12 + Math.sin(elapsed * 0.0014 + it.seed) * 1.1;
 
-            ctx.globalAlpha = eased * 0.92;
+            ctx.globalAlpha = eased * 0.95;
             ctx.font = `600 ${it.size}px 'Plus Jakarta Sans', sans-serif`;
             ctx.fillStyle = it.color;
             ctx.shadowColor = it.color;
-            ctx.shadowBlur = p < 1 ? 14 : 6;
+            ctx.shadowBlur = p < 1 ? 16 : 7;
             ctx.fillText(it.text, it.x, it.y + yFloat);
           }
 
           // Ortada parlayan Türkçe "Seni seviyorum"
-          const centerT = Math.max(0, elapsed - 1800);
+          const centerT = Math.max(0, elapsed - 1600);
           if (centerT > 0) {
             const cp = Math.min(1, centerT / 1400);
             const ce = 1 - Math.pow(1 - cp, 3);
