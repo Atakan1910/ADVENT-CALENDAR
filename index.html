@@ -2484,6 +2484,8 @@
       /* 20–29 Aralık Kod Sanatı Sahneleri (+10–19 Aralık geçici önizleme) */
       const DAY_VIDEOS = {
         // Geçici önizleme (inceleme sonrası silinecek)
+        6: { scene: 'skyLanterns', caption: 'Ekrana dokun, yeni bir dilek feneri bırak 🏮' },
+        7: { scene: 'newYearFireworks', caption: 'Ekrana dokun, gökyüzünde kalpler patlasın 🎆' },
         9: { scene: 'lotusBloom3D', caption: 'Senin için açan büyülü lotus 🪷' },
         10: { scene: 'codedRoseLove', caption: '' },
         11: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
@@ -2504,7 +2506,9 @@
         26: { scene: 'digitalRoses', caption: 'Hiç solmayacak 22 dijital gül 🌹' },
         27: { scene: 'codeTulips', caption: 'Sadece koddan örülmüş 22 lale 🌷' },
         28: { scene: 'spiderLily', caption: 'Karanlıkta açan Higanbana ✨' },
-        29: { scene: 'codedRoseLove', caption: '' }
+        29: { scene: 'codedRoseLove', caption: '' },
+        30: { scene: 'skyLanterns', caption: 'Ekrana dokun, yeni bir dilek feneri bırak 🏮' },
+        31: { scene: 'newYearFireworks', caption: 'Ekrana dokun, gökyüzünde kalpler patlasın 🎆' }
       };
 
       const LOVE_75 = [
@@ -3487,6 +3491,265 @@
 
             ctx.restore();
             ctx.shadowBlur = 0;
+          };
+        }
+
+        // 11) 30 Aralık — Gökyüzüne Yükselen Dilek Fenerleri (Derinlikli Tangled Atmosferi + Dokunuşla Yeni Fener)
+        if (sceneName === 'skyLanterns') {
+          const stars = Array.from({ length: 85 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.72,
+            r: Math.random() * 1.4 + 0.4,
+            phase: Math.random() * Math.PI * 2
+          }));
+          const lanterns = Array.from({ length: 36 }, (_, i) => {
+            const depth = i < 14 ? 0.45 : i < 27 ? 0.75 : 1.08;
+            return {
+              x: Math.random() * w,
+              y: h + Math.random() * h * 0.9,
+              depth,
+              speed: (0.022 + Math.random() * 0.022) * depth,
+              swayAmp: (8 + Math.random() * 14) * depth,
+              phase: Math.random() * Math.PI * 2,
+              flicker: Math.random() * Math.PI * 2
+            };
+          });
+          const userLanterns = [];
+          let lastTapCount = 0;
+
+          function drawLantern(x, y, sc, flick, alpha) {
+            const lw = 22 * sc;
+            const lh = 30 * sc;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.globalAlpha = alpha;
+
+            // Sıcak dış hale
+            const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, lh * 1.45);
+            halo.addColorStop(0, `rgba(255, 196, 92, ${0.42 * flick})`);
+            halo.addColorStop(0.5, `rgba(249, 115, 22, ${0.14 * flick})`);
+            halo.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, 0, lh * 1.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fener gövdesi (yamuk sıcak kağıt)
+            const bodyG = ctx.createLinearGradient(0, -lh / 2, 0, lh / 2);
+            bodyG.addColorStop(0, '#9a3412');
+            bodyG.addColorStop(0.42, '#f97316');
+            bodyG.addColorStop(0.82, '#fde047');
+            bodyG.addColorStop(1, '#fffbeb');
+            ctx.fillStyle = bodyG;
+            ctx.beginPath();
+            ctx.moveTo(-lw * 0.48, -lh * 0.5);
+            ctx.quadraticCurveTo(0, -lh * 0.58, lw * 0.48, -lh * 0.5);
+            ctx.lineTo(lw * 0.36, lh * 0.5);
+            ctx.quadraticCurveTo(0, lh * 0.56, -lw * 0.36, lh * 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // İç ateş parıltısı
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(0, lh * 0.36, lw * 0.16, lh * 0.12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          return (elapsed) => {
+            const openFade = Math.min(1, elapsed / 1400);
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#070312');
+            sky.addColorStop(0.62, '#180a2e');
+            sky.addColorStop(1, '#2b1038');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            // Ufukta sıcak altın parıltı (sinematik açılış)
+            const horizon = ctx.createRadialGradient(cx, h * 0.96, 10, cx, h * 0.96, w * 0.72);
+            horizon.addColorStop(0, `rgba(249, 115, 22, ${0.24 * openFade})`);
+            horizon.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = horizon;
+            ctx.fillRect(0, 0, w, h);
+
+            // Yıldızlar
+            stars.forEach((st) => {
+              ctx.globalAlpha = openFade * (0.2 + 0.65 * Math.abs(Math.sin(elapsed * 0.0015 + st.phase)));
+              ctx.fillStyle = '#f5ecff';
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // Dokunulan yerden yeni dilek feneri ekle
+            if (cinemaPointer.taps.length > lastTapCount) {
+              const tp = cinemaPointer.taps[cinemaPointer.taps.length - 1];
+              userLanterns.push({ x: tp.x, y: tp.y, t0: elapsed, phase: Math.random() * Math.PI * 2 });
+              lastTapCount = cinemaPointer.taps.length;
+            }
+
+            // 36 derinlikli dilek feneri
+            lanterns.forEach((ln) => {
+              const span = h + 180;
+              const rawY = ln.y - elapsed * ln.speed;
+              const y = ((rawY % span) + span) % span - 70;
+              const x = ln.x + Math.sin(elapsed * 0.0009 + ln.phase) * ln.swayAmp;
+              const flick = 0.85 + 0.15 * Math.sin(elapsed * 0.008 + ln.flicker);
+              drawLantern(x, y, ln.depth, flick, openFade * (0.45 + ln.depth * 0.5));
+            });
+
+            // Kullanıcının bıraktığı fenerler
+            for (let i = userLanterns.length - 1; i >= 0; i--) {
+              const ul = userLanterns[i];
+              const dt = elapsed - ul.t0;
+              const y = ul.y - dt * 0.048;
+              const x = ul.x + Math.sin(dt * 0.002 + ul.phase) * 14;
+              const sc = Math.min(1.18, 0.35 + dt / 450);
+              if (y < -80) { userLanterns.splice(i, 1); continue; }
+              drawLantern(x, y, sc, 1, 1);
+            }
+            ctx.globalAlpha = 1;
+          };
+        }
+
+        // 12) 31 Aralık Büyük Final — Kalpli Havai Fişekler & 2027 Kutlaması (Sinematik Roket Açılışı)
+        if (sceneName === 'newYearFireworks') {
+          const fwColors = ['#ff3b6b', '#fde047', '#d8b4fe', '#fda4af', '#f97316', '#f5ecff'];
+          const rockets = [];
+          const sparks = [];
+          let nextAutoMs = 150;
+          let autoIdx = 0;
+          let lastTapCount = 0;
+
+          function spawnBurst(bx, by, isHeart, baseColor) {
+            const count = isHeart ? 76 : 56;
+            for (let i = 0; i < count; i++) {
+              let vx, vy;
+              if (isHeart) {
+                const t = (i / count) * Math.PI * 2;
+                const sp = 0.16 + Math.random() * 0.03;
+                vx = 16 * Math.pow(Math.sin(t), 3) * sp;
+                vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sp;
+              } else {
+                const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+                const sp = 1.4 + Math.random() * 3.4;
+                vx = Math.cos(a) * sp;
+                vy = Math.sin(a) * sp;
+              }
+              sparks.push({
+                x: bx,
+                y: by,
+                vx,
+                vy,
+                life: 1,
+                decay: 0.009 + Math.random() * 0.007,
+                r: isHeart ? 2.3 : 1.9,
+                color: Math.random() > 0.25 ? baseColor : '#fffbeb'
+              });
+            }
+          }
+
+          function launchRocket(tx, ty, isHeart, color) {
+            rockets.push({
+              x: tx + (Math.random() - 0.5) * 60,
+              y: h + 10,
+              tx,
+              ty,
+              isHeart,
+              color
+            });
+          }
+
+          return (elapsed) => {
+            ctx.fillStyle = 'rgba(6, 2, 13, 0.24)';
+            ctx.fillRect(0, 0, w, h);
+
+            // Sinematik açılış: ilk 3 roket ardışık fırlar (ortadaki büyük kalp!)
+            if (elapsed >= nextAutoMs) {
+              if (autoIdx === 0) {
+                launchRocket(cx, h * 0.34, true, '#ff3b6b');
+                nextAutoMs = elapsed + 420;
+              } else if (autoIdx === 1) {
+                launchRocket(cx - Math.min(w * 0.24, 150), h * 0.38, false, '#fde047');
+                nextAutoMs = elapsed + 420;
+              } else if (autoIdx === 2) {
+                launchRocket(cx + Math.min(w * 0.24, 150), h * 0.38, false, '#d8b4fe');
+                nextAutoMs = elapsed + 1150;
+              } else {
+                const isH = autoIdx % 2 === 1;
+                const rx = w * (0.18 + Math.random() * 0.64);
+                const ry = h * (0.2 + Math.random() * 0.34);
+                launchRocket(rx, ry, isH, fwColors[autoIdx % fwColors.length]);
+                nextAutoMs = elapsed + 1050 + Math.random() * 550;
+              }
+              autoIdx++;
+            }
+
+            // Dokunulan yerde anında kalpli havai fişek patlat
+            if (cinemaPointer.taps.length > lastTapCount) {
+              const tp = cinemaPointer.taps[cinemaPointer.taps.length - 1];
+              spawnBurst(tp.x, tp.y, true, fwColors[lastTapCount % fwColors.length]);
+              lastTapCount = cinemaPointer.taps.length;
+            }
+
+            // Yükselen roketler
+            for (let i = rockets.length - 1; i >= 0; i--) {
+              const rk = rockets[i];
+              rk.x += (rk.tx - rk.x) * 0.08;
+              rk.y -= Math.max(5.5, (rk.y - rk.ty) * 0.11);
+              ctx.fillStyle = rk.color;
+              ctx.shadowColor = rk.color;
+              ctx.shadowBlur = 14;
+              ctx.beginPath();
+              ctx.arc(rk.x, rk.y, 2.6, 0, Math.PI * 2);
+              ctx.fill();
+              if (rk.y <= rk.ty + 6) {
+                spawnBurst(rk.tx, rk.ty, rk.isHeart, rk.color);
+                rockets.splice(i, 1);
+              }
+            }
+
+            // Patlayan kıvılcımlar
+            for (let i = sparks.length - 1; i >= 0; i--) {
+              const sp = sparks[i];
+              sp.x += sp.vx;
+              sp.y += sp.vy;
+              sp.vx *= 0.985;
+              sp.vy = sp.vy * 0.985 + 0.032;
+              sp.life -= sp.decay;
+              if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+              ctx.globalAlpha = Math.max(0, sp.life);
+              ctx.fillStyle = sp.color;
+              ctx.shadowColor = sp.color;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, sp.r * sp.life + 0.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Gökyüzünde yumuşakça doğan 2027 final yazısı
+            if (elapsed > 1400) {
+              const tp = Math.min(1, (elapsed - 1400) / 1400);
+              const te = 1 - Math.pow(1 - tp, 3);
+              ctx.globalAlpha = te;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#fef08a';
+              ctx.shadowColor = '#c81d4e';
+              ctx.shadowBlur = 24;
+              ctx.font = `700 ${Math.max(38, Math.min(68, minSide * 0.11))}px 'Playfair Display', Georgia, serif`;
+              ctx.fillText('2027', cx, cy + 10 + (1 - te) * 16);
+
+              ctx.fillStyle = '#fdf9f3';
+              ctx.shadowColor = '#ba8af5';
+              ctx.shadowBlur = 16;
+              ctx.font = `italic 600 ${Math.max(16, Math.min(26, minSide * 0.044))}px 'Playfair Display', Georgia, serif`;
+              ctx.fillText('İyi ki varsın Azra ❤️', cx, cy + 56 + (1 - te) * 14);
+            }
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
           };
         }
 
