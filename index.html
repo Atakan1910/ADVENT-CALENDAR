@@ -616,6 +616,130 @@
       padding: 1rem 1.1rem;
     }
 
+    /* Sinematik Video Sahnesi (20–29 Aralık) */
+    .cinema-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.25rem 1rem 5.5rem;
+      background: radial-gradient(circle at 50% 45%, rgba(34, 11, 45, 0.96) 0%, rgba(10, 4, 18, 0.99) 70%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      transition: opacity 0.42s var(--ease-editorial);
+    }
+
+    .cinema-overlay.is-visible {
+      opacity: 1;
+    }
+
+    .cinema-frame {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: min(92vw, 460px);
+      max-height: 74vh;
+      border-radius: 1.35rem;
+      overflow: hidden;
+      background: #07030c;
+      border: 1px solid rgba(216, 180, 254, 0.28);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 56px rgba(200, 29, 78, 0.24);
+    }
+
+    .cinema-video {
+      display: block;
+      max-width: 100%;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .cinema-top-bar {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 72;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .cinema-top-bar > * {
+      pointer-events: auto;
+    }
+
+    .cinema-bottom-bar {
+      position: fixed;
+      bottom: 1.4rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 72;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .cinema-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1.15rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(216, 180, 254, 0.38);
+      background: rgba(36, 17, 54, 0.84);
+      backdrop-filter: blur(10px);
+      color: #fdf9f3;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .cinema-btn:hover {
+      background: #c81d4e;
+      border-color: #c81d4e;
+      transform: translateY(-1px);
+    }
+
+    .cinema-btn-primary {
+      background: linear-gradient(90deg, #c81d4e 0%, #9f1239 100%);
+      border-color: rgba(233, 201, 147, 0.42);
+      box-shadow: 0 8px 26px rgba(200, 29, 78, 0.4);
+    }
+
+    .replay-video-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(200, 29, 78, 0.38);
+      background: rgba(200, 29, 78, 0.08);
+      color: #c81d4e;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      margin-bottom: 1.2rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .replay-video-btn:hover {
+      background: #c81d4e;
+      color: #fdf9f3;
+    }
+
     /* Zarif Kar Yağışı ve Sıçrama Katmanı */
     .snow-canvas {
       position: fixed;
@@ -986,6 +1110,11 @@
           <div id="readContentArea">
             <h2 id="modalTitle" class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#581c87] leading-tight mb-4"></h2>
 
+            <button id="replayVideoBtn" type="button" class="hidden replay-video-btn">
+              <span aria-hidden="true">▶</span>
+              <span>Sürpriz Videoyu İzle</span>
+            </button>
+
             <p id="modalMessage" class="text-[15px] sm:text-base leading-[1.82] text-[#241332] whitespace-pre-line mb-6"></p>
 
             <!-- ŞİFRELİ SAKLI HEDİYE BLOĞU ('hediye' için) -->
@@ -1185,6 +1314,23 @@
           </div>
         </div>
       </article>
+    </div>
+  </div>
+
+  <!-- Sinematik Video Overlay (20–29 Aralık) -->
+  <div id="videoOverlay" class="hidden cinema-overlay" role="dialog" aria-modal="true" aria-label="Sürpriz video">
+    <div class="cinema-top-bar">
+      <span id="cinemaDayBadge" class="text-xs uppercase tracking-[0.18em] text-[#d8b4fe] font-semibold px-3 py-1.5 rounded-full bg-[#241136]/80 border border-[var(--border-subtle)]"></span>
+      <div class="flex items-center gap-2">
+        <button id="cinemaMuteBtn" type="button" class="cinema-btn" aria-label="Sesi aç veya kapat">🔊 Ses Açık</button>
+        <button id="cinemaSkipBtn" type="button" class="cinema-btn">Geç ✕</button>
+      </div>
+    </div>
+    <div class="cinema-frame">
+      <video id="cinemaVideo" class="cinema-video" playsinline preload="metadata" controls></video>
+    </div>
+    <div class="cinema-bottom-bar">
+      <button id="cinemaContinueBtn" type="button" class="cinema-btn cinema-btn-primary">Mektuba Geç →</button>
     </div>
   </div>
 
@@ -2147,6 +2293,12 @@
         } else {
           songSec.classList.add('hidden');
         }
+
+        // Sinematik video tekrar izleme butonu (20–29 Aralık)
+        const replayVideoBtn = document.getElementById('replayVideoBtn');
+        if (replayVideoBtn) {
+          replayVideoBtn.classList.toggle('hidden', !DAY_VIDEOS[day]);
+        }
       }
 
       function updateGiftUI(day) {
@@ -2274,6 +2426,85 @@
       function getSongForDay(day) {
         const item = getDayData(day);
         return (item && item.song) || DAILY_SONGS[day] || null;
+      }
+
+      /* 20–29 Aralık Sinematik Video Haritası */
+      const DAY_VIDEOS = {
+        20: 'videos/day-20.mp4',
+        21: 'videos/day-21.mp4',
+        22: 'videos/day-22.mp4',
+        23: 'videos/day-23.mp4',
+        24: 'videos/day-24.mp4',
+        25: 'videos/day-25.mp4',
+        26: 'videos/day-26.mp4',
+        27: 'videos/day-27.mp4',
+        28: 'videos/day-28.mp4',
+        29: 'videos/day-29.mp4'
+      };
+
+      let cinemaActive = false;
+      let cinemaCallback = null;
+
+      function syncCinemaMuteUI() {
+        const video = document.getElementById('cinemaVideo');
+        const btn = document.getElementById('cinemaMuteBtn');
+        if (!video || !btn) return;
+        btn.textContent = video.muted ? '🔇 Sesi Aç' : '🔊 Ses Açık';
+      }
+
+      function stopDayVideo(runCallback) {
+        cinemaActive = false;
+        const overlay = document.getElementById('videoOverlay');
+        const video = document.getElementById('cinemaVideo');
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        }
+        if (overlay) {
+          overlay.classList.remove('is-visible');
+          setTimeout(() => {
+            if (!cinemaActive) overlay.classList.add('hidden');
+          }, reducedMotion ? 10 : 380);
+        }
+        const cb = cinemaCallback;
+        cinemaCallback = null;
+        if (runCallback && typeof cb === 'function') cb();
+      }
+
+      function playDayVideo(day, onDone) {
+        const src = DAY_VIDEOS[day];
+        if (!src) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        const overlay = document.getElementById('videoOverlay');
+        const video = document.getElementById('cinemaVideo');
+        const badge = document.getElementById('cinemaDayBadge');
+        const contBtn = document.getElementById('cinemaContinueBtn');
+
+        cinemaActive = true;
+        cinemaCallback = onDone || null;
+        badge.textContent = `${day} ARALIK • SÜRPRİZ`;
+        contBtn.textContent = onDone ? 'Mektuba Geç →' : 'Kapat';
+
+        video.src = src;
+        video.currentTime = 0;
+        video.muted = false;
+        syncCinemaMuteUI();
+
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => overlay.classList.add('is-visible'));
+
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Mobil tarayıcı sesli otomatik oynatmayı engellerse sessiz başlat
+            video.muted = true;
+            syncCinemaMuteUI();
+            video.play().catch(() => {});
+          });
+        }
       }
 
       /* ==========================================================================
@@ -2442,18 +2673,43 @@
               state.opened.push(day);
               persistAllState();
             }
-            document.getElementById('sealedView').classList.add('hidden');
-            document.getElementById('letterView').classList.remove('hidden');
-            populateLetter(day);
-            updateStats();
-            renderCalendar();
-            document.getElementById('modalTitle').focus({ preventScroll: true });
 
-            const dayObj = getDayData(day);
-            if (day === 31 || dayObj.type === 'final') {
-              fireConfetti(true);
+            const showLetter = () => {
+              document.getElementById('sealedView').classList.add('hidden');
+              document.getElementById('letterView').classList.remove('hidden');
+              populateLetter(day);
+              updateStats();
+              renderCalendar();
+              document.getElementById('modalTitle').focus({ preventScroll: true });
+
+              const dayObj = getDayData(day);
+              if (day === 31 || dayObj.type === 'final') {
+                fireConfetti(true);
+              }
+            };
+
+            if (DAY_VIDEOS[day]) {
+              playDayVideo(day, showLetter);
+            } else {
+              showLetter();
             }
           }, reducedMotion ? 10 : 420);
+        });
+
+        // Sinematik video kontrolleri
+        document.getElementById('cinemaSkipBtn').addEventListener('click', () => stopDayVideo(true));
+        document.getElementById('cinemaContinueBtn').addEventListener('click', () => stopDayVideo(true));
+        document.getElementById('cinemaMuteBtn').addEventListener('click', () => {
+          const video = document.getElementById('cinemaVideo');
+          video.muted = !video.muted;
+          if (!video.muted && video.paused) video.play().catch(() => {});
+          syncCinemaMuteUI();
+        });
+        document.getElementById('cinemaVideo').addEventListener('volumechange', syncCinemaMuteUI);
+        document.getElementById('replayVideoBtn').addEventListener('click', () => {
+          if (activeModalDay !== null && DAY_VIDEOS[activeModalDay]) {
+            playDayVideo(activeModalDay, null);
+          }
         });
 
         // Şifreli Hediye Kilidi Açma
@@ -2577,8 +2833,12 @@
         document.getElementById('prevDayBtn').addEventListener('click', () => navigateModal(-1));
         document.getElementById('nextDayBtn').addEventListener('click', () => navigateModal(1));
 
-        // Klavye kısayolları (Giriş Ekranı + Gün Modalı + Anı Defteri)
+        // Klavye kısayolları (Video + Giriş Ekranı + Gün Modalı + Anı Defteri)
         document.addEventListener('keydown', (e) => {
+          if (cinemaActive) {
+            if (e.key === 'Escape') { e.preventDefault(); stopDayVideo(true); }
+            return;
+          }
           const gate = document.getElementById('accessGate');
           if (!gate.classList.contains('hidden')) {
             if (e.key === 'Tab') trapFocusIn(gate, e);
