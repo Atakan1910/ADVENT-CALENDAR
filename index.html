@@ -473,7 +473,10 @@
 
     .access-gate.is-leaving {
       opacity: 0;
+      transform: scale(1.06);
+      filter: blur(8px);
       pointer-events: none;
+      transition: opacity 0.55s var(--ease-editorial), transform 0.55s var(--ease-editorial), filter 0.55s ease;
     }
 
     .access-gate-card {
@@ -485,7 +488,33 @@
       background: linear-gradient(165deg, rgba(43, 20, 66, 0.96) 0%, rgba(24, 10, 38, 0.98) 100%);
       border: 1.5px solid var(--border-strong);
       box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 44px rgba(186, 138, 245, 0.18);
-      animation: modal-in 0.36s var(--ease-editorial);
+      animation: gate-card-in 0.65s var(--ease-editorial) both;
+      transition: transform 0.45s var(--ease-editorial), box-shadow 0.45s ease;
+    }
+
+    @keyframes gate-card-in {
+      0% { opacity: 0; transform: translateY(24px) scale(0.94); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    .access-gate.is-leaving .access-gate-card {
+      transform: scale(0.95) translateY(-10px);
+      box-shadow: 0 0 80px rgba(216, 180, 254, 0.55), 0 0 40px rgba(200, 29, 78, 0.45);
+    }
+
+    .access-gate-card .lotus-svg {
+      animation: lotus-pulse 3.2s ease-in-out infinite;
+    }
+
+    /* Takvim Kartları İlk Açılış Şelale Animasyonu */
+    @keyframes card-cascade-in {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .day-card.is-entering {
+      opacity: 0;
+      animation: card-cascade-in 0.58s var(--ease-editorial) forwards;
     }
 
     .access-gate-input {
@@ -627,12 +656,38 @@
       justify-content: center;
       background: radial-gradient(circle at 50% 48%, #15071f 0%, #07030b 62%, #020105 100%);
       opacity: 0;
-      transition: opacity 0.45s var(--ease-editorial);
+      transform: scale(1.03);
+      transition: opacity 0.6s var(--ease-editorial), transform 0.65s var(--ease-editorial);
       overflow: hidden;
     }
 
     .cinema-overlay.is-visible {
       opacity: 1;
+      transform: scale(1);
+    }
+
+    .cinema-overlay .cinema-top-bar,
+    .cinema-overlay .cinema-bottom-bar {
+      opacity: 0;
+      transition: opacity 0.55s ease 0.25s, transform 0.55s var(--ease-editorial) 0.25s;
+    }
+
+    .cinema-overlay .cinema-top-bar {
+      transform: translateY(-10px);
+    }
+
+    .cinema-overlay .cinema-bottom-bar {
+      transform: translate(-50%, 14px);
+    }
+
+    .cinema-overlay.is-visible .cinema-top-bar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cinema-overlay.is-visible .cinema-bottom-bar {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     .cinema-canvas {
@@ -2023,12 +2078,16 @@
         return `${prefix}: zarfı aç`;
       }
 
-      function renderCalendar() {
+      let didInitialCascade = false;
+
+      function renderCalendar(withCascade) {
         const grid = document.getElementById('calendarGrid');
         const todayDay = getTodayDay();
         const fragment = document.createDocumentFragment();
+        const runCascade = Boolean(withCascade) && !didInitialCascade && !reducedMotion;
+        if (runCascade) didInitialCascade = true;
 
-        DAYS.forEach((item) => {
+        DAYS.forEach((item, idx) => {
           const unlocked = isDayUnlocked(item.day);
           const opened = unlocked && state.opened.includes(item.day);
           const isGift = item.type === 'hediye';
@@ -2048,9 +2107,13 @@
             unlocked ? 'is-unlocked' : 'is-locked',
             opened ? 'is-opened' : '',
             isToday ? 'is-today' : '',
-            isFinale ? 'is-finale col-span-full' : ''
+            isFinale ? 'is-finale col-span-full' : '',
+            runCascade ? 'is-entering' : ''
           ];
           card.className = classes.filter(Boolean).join(' ');
+          if (runCascade) {
+            card.style.animationDelay = `${Math.min(idx * 24, 620)}ms`;
+          }
 
           const lotusSize = isFinale ? 'w-20 h-14 sm:w-24 sm:h-16' : 'w-16 h-12 sm:w-20 sm:h-14';
           let lotusCenter = '';
@@ -3586,11 +3649,14 @@
         });
 
         // Zarf açma (Lotus dokunuşu)
-        document.getElementById('breakSealBtn').addEventListener('click', () => {
+        document.getElementById('breakSealBtn').addEventListener('click', (e) => {
           if (activeModalDay === null || sealTimer) return;
           const day = activeModalDay;
           haptic(25);
-          document.getElementById('breakSealBtn').classList.add('wax-seal-breaking');
+          const sealEl = document.getElementById('breakSealBtn');
+          const sr = sealEl.getBoundingClientRect();
+          spawnSnowSplash(e.clientX || sr.left + sr.width / 2, e.clientY || sr.top + sr.height / 2);
+          sealEl.classList.add('wax-seal-breaking');
 
           sealTimer = setTimeout(() => {
             sealTimer = null;
@@ -3834,13 +3900,16 @@
           if (normalizePassword(input.value) === normalizePassword(CONFIG.accessPassword)) {
             writeJson(CONFIG.keys.auth, true);
             haptic(25);
+            spawnSnowSplash(window.innerWidth / 2, window.innerHeight * 0.44);
             err.classList.add('hidden');
             shell.classList.remove('hidden');
+            didInitialCascade = false;
+            renderCalendar(true);
             gate.classList.add('is-leaving');
             setTimeout(() => {
               gate.classList.add('hidden');
               gate.classList.remove('is-leaving');
-            }, reducedMotion ? 10 : 360);
+            }, reducedMotion ? 10 : 560);
           } else {
             err.textContent = 'Bu takvim sadece sahibine açılır.';
             err.classList.remove('hidden');
@@ -4035,7 +4104,7 @@
         initSnowfall();
         updateCountdown();
         updateStats();
-        renderCalendar();
+        renderCalendar(readJson(CONFIG.keys.auth, false) === true);
         bindEvents();
         hydrateFromIndexedDB();
         if (getNextLockedDay()) {
