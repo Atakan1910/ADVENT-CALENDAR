@@ -1601,44 +1601,38 @@
         {
           day: 26,
           type: 'mektup',
-          title: 'Küçük Not',
-          message:
-            'Seninle konuşurken zamanın nasıl geçtiğini hiç anlamıyorum. İyi ki her anımı paylaşabileceğim kişi sensin.'
+          title: '',
+          message: ''
         },
         {
           day: 27,
-          type: 'ani',
-          title: 'Anı & Soru',
-          message:
-            "Bu yıl birlikte yaşadığımız anlar arasından 'iyi ki olmuş' dediğin tek bir anı seçsen hangisi olurdu?"
+          type: 'mektup',
+          title: '',
+          message: ''
         },
         {
           day: 28,
           type: 'mektup',
-          title: 'Küçük Not',
-          message:
-            'Son düzlüğe girdik, yeni yıla sayılı günler kaldı. Bu ayı seninle paylaşmak her şeyden güzeldi. Seni seviyorum.'
+          title: '',
+          message: ''
         },
         {
           day: 29,
           type: 'mektup',
-          title: 'Küçük Not',
-          message:
-            'Birlikte biriktirdiğimiz her an, her fotoğraf, her kahkaha bu yılın en güzel hatırası oldu. İyi ki yanımdasın sevgilim.'
+          title: '',
+          message: ''
         },
         {
           day: 30,
           type: 'mektup',
-          title: 'Küçük Not',
-          message:
-            'Yarın bu takvimin son günü ama bizim hikâyemizin daha çok yeni sayfası var. Bu ayı benimle bu kadar güzel yaşadığın için teşekkür ederim.'
+          title: '',
+          message: ''
         },
         {
           day: 31,
           type: 'final',
-          title: 'Büyük Final Mektubu',
-          message:
-            '31 gün boyunca her sabah bir zarf açtın ve birlikte koca bir ayı geride bıraktık. Bu takvim sadece küçük bir bahaneydi; asıl mesele her gün seni ne kadar sevdiğimi hissettirebilmekti, umarım yapabilmişimdir. Yeni yılda da el ele, bol kahkahalı, aşk dolu ve birbirimize hep böyle yakın olalım. İyi ki varsın sevgilim, iyi ki sevmişim seni, yeni yılımız kutlu olsun. Umarım bugünün hediyesini beğenirsin.'
+          title: '',
+          message: ''
         }
       ];
 
@@ -2074,7 +2068,7 @@
       function getCardAriaLabel(item, unlocked, opened, isToday) {
         const prefix = `${item.day} Aralık${isToday ? ', bugünün zarfı' : ''}`;
         if (!unlocked) return `${prefix}: kilitli, ${item.day} Aralık saat 08:00'de açılır`;
-        if (opened) return `${prefix}: açıldı, ${item.title}`;
+        if (opened) return item.title ? `${prefix}: açıldı, ${item.title}` : `${prefix}: açıldı`;
         return `${prefix}: zarfı aç`;
       }
 
@@ -2151,7 +2145,9 @@
             : !unlocked
             ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • 08:00</p>`
             : opened
-            ? `<p class="text-xs sm:text-sm font-medium text-[#fdf9f3] line-clamp-2 leading-snug text-center">${escapeHtml(item.title)}</p>`
+            ? (item.title
+                ? `<p class="text-xs sm:text-sm font-medium text-[#fdf9f3] line-clamp-2 leading-snug text-center">${escapeHtml(item.title)}</p>`
+                : '')
             : `<p class="text-xs text-[#d8b4fe]/95 text-center">${isFinale ? 'Büyük final zarfı hazır' : 'Zarfı aç'}</p>`;
 
           card.innerHTML = `
@@ -2300,10 +2296,21 @@
         const item = getDayData(day);
         const meta = TYPE_META[item.type] || TYPE_META.mektup;
 
+        const hasTitle = Boolean(item.title && item.title.trim());
+        const hasMessage = Boolean(item.message && item.message.trim());
+
         document.getElementById('modalDayNum').textContent = String(day).padStart(2, '0');
-        document.getElementById('modalCategoryBadge').innerHTML = `${meta.icon}<span>${meta.label}</span>`;
-        document.getElementById('modalTitle').textContent = item.title;
-        document.getElementById('modalMessage').textContent = item.message;
+        const badgeEl = document.getElementById('modalCategoryBadge');
+        badgeEl.innerHTML = `${meta.icon}<span>${meta.label}</span>`;
+        badgeEl.classList.toggle('hidden', !hasMessage && item.type !== 'final');
+
+        const titleEl = document.getElementById('modalTitle');
+        titleEl.textContent = hasTitle ? item.title : `${day} Aralık`;
+        titleEl.classList.toggle('sr-only', !hasTitle);
+
+        const msgEl = document.getElementById('modalMessage');
+        msgEl.textContent = hasMessage ? item.message : '';
+        msgEl.classList.toggle('hidden', !hasMessage);
 
         const giftSec = document.getElementById('giftSection');
         if (item.type === 'hediye') {
@@ -4078,7 +4085,9 @@
         cinemaPointer.taps = [];
         badge.textContent = `${day} ARALIK • KOD SANATI`;
         caption.textContent = cfg.caption || '';
-        contBtn.textContent = onDone ? 'Mektuba Geç →' : 'Kapat';
+        const dayObj = getDayData(day);
+        const hasMessage = Boolean(dayObj && dayObj.message && dayObj.message.trim());
+        contBtn.textContent = onDone ? (hasMessage ? 'Mektuba Geç →' : 'Devam Et →') : 'Kapat';
 
         const ctx = canvas.getContext('2d');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
