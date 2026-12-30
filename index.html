@@ -789,6 +789,251 @@
       color: #fdf9f3;
     }
 
+    /* 31 Aralık Büyük Final — Özel Atan Kalpli Zarf ve Kendiliğinden Açılan Kağıt Sahnesi */
+    .finale-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 45%, #1d0a2e 0%, #090311 65%, #030106 100%);
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-editorial);
+      overflow: hidden;
+    }
+
+    .finale-stage.is-visible {
+      opacity: 1;
+    }
+
+    .finale-close-btn {
+      position: fixed;
+      top: 1.15rem;
+      right: 1.15rem;
+      z-index: 80;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      background: rgba(36, 17, 54, 0.72);
+      backdrop-filter: blur(10px);
+      color: #fdf9f3;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .finale-close-btn:hover {
+      background: #c81d4e;
+      border-color: #c81d4e;
+    }
+
+    .finale-envelope-wrap {
+      position: relative;
+      width: min(86vw, 340px);
+      height: min(56vw, 224px);
+      perspective: 1100px;
+      transition: opacity 0.7s var(--ease-editorial), transform 0.8s var(--ease-editorial);
+    }
+
+    .finale-envelope-wrap.is-dismissed {
+      opacity: 0;
+      transform: translateY(60px) scale(0.86);
+      pointer-events: none;
+    }
+
+    .finale-env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #351852 0%, #210e36 100%);
+      border: 1.5px solid rgba(216, 180, 254, 0.35);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 50px rgba(200, 29, 78, 0.22);
+    }
+
+    /* Zarfın içinden çıkan katlı kağıt önizlemesi */
+    .finale-env-sheet {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 36px;
+      bottom: 14px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fdf9f3 0%, #f6ede1 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      transform: translateY(0) scale(0.95);
+      opacity: 0;
+      z-index: 2;
+      transition: transform 0.95s var(--ease-editorial) 0.18s, opacity 0.35s ease 0.15s;
+    }
+
+    .finale-envelope-wrap.is-opening .finale-env-sheet {
+      opacity: 1;
+      transform: translateY(-82%) scale(1.02);
+    }
+
+    /* Zarfın ön cephe üçgenleri */
+    .finale-env-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .finale-env-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top right, #2b1344 49.5%, transparent 50.5%) left bottom / 51% 100% no-repeat,
+        linear-gradient(to top left, #26103d 49.5%, transparent 50.5%) right bottom / 51% 100% no-repeat;
+    }
+
+    .finale-env-front::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #32164f 0%, #240f3b 100%);
+      clip-path: polygon(0 100%, 50% 8%, 100% 100%);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+    }
+
+    /* 3D açılan üst zarf kapağı */
+    .finale-env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      z-index: 4;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.85s var(--ease-editorial);
+      pointer-events: none;
+    }
+
+    .finale-env-flap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #3d1c5e 0%, #2d1447 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .finale-envelope-wrap.is-opening .finale-env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Zarfın ortasını tutan atan kırmızı kalp mührü */
+    @keyframes finale-heartbeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 14px rgba(225, 29, 72, 0.65)); }
+      14% { transform: translate(-50%, -50%) scale(1.18); filter: drop-shadow(0 0 26px rgba(255, 59, 107, 0.95)); }
+      28% { transform: translate(-50%, -50%) scale(1.03); filter: drop-shadow(0 0 16px rgba(225, 29, 72, 0.72)); }
+      42% { transform: translate(-50%, -50%) scale(1.15); filter: drop-shadow(0 0 24px rgba(255, 59, 107, 0.9)); }
+      65% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 14px rgba(225, 29, 72, 0.65)); }
+    }
+
+    .finale-heart-seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      z-index: 6;
+      width: 68px;
+      height: 68px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: finale-heartbeat 1.55s ease-in-out infinite;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .finale-envelope-wrap.is-opening .finale-heart-seal {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.65);
+      pointer-events: none;
+    }
+
+    /* Kendiliğinden açılan salt mektup kağıdı (başlık yok, gün yok, şarkı yok) */
+    .finale-paper {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(92vw, 39rem);
+      max-height: 82vh;
+      height: fit-content;
+      overflow-y: auto;
+      border-radius: 1.5rem;
+      padding: 2.2rem 1.75rem;
+      background: linear-gradient(180deg, #fdf9f3 0%, #f8f1e6 100%);
+      color: #241332;
+      border: 1.5px solid rgba(216, 180, 254, 0.65);
+      box-shadow: 0 36px 96px rgba(0, 0, 0, 0.78), 0 0 60px rgba(200, 29, 78, 0.22);
+      z-index: 78;
+      opacity: 0;
+      transform-origin: center center;
+      transform: scaleY(0.18) scaleX(0.86) translateY(28px);
+      pointer-events: none;
+      transition: opacity 0.75s var(--ease-editorial), transform 1.05s var(--ease-editorial);
+    }
+
+    @media (min-width: 640px) {
+      .finale-paper {
+        padding: 2.9rem 2.75rem;
+      }
+    }
+
+    .finale-paper.is-unfolded {
+      opacity: 1;
+      transform: scaleY(1) scaleX(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .finale-letter-body {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.95;
+      color: #241332;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    @media (min-width: 640px) {
+      .finale-letter-body {
+        font-size: 1.15rem;
+        line-height: 2;
+      }
+    }
+
+    .finale-sentence {
+      opacity: 0;
+      display: inline;
+      transition: opacity 1.15s ease;
+    }
+
+    .finale-sentence.is-shown {
+      opacity: 1;
+    }
+
     /* Zarif Kar Yağışı ve Sıçrama Katmanı */
     .snow-canvas {
       position: fixed;
@@ -1376,6 +1621,39 @@
     <div class="cinema-bottom-bar">
       <p id="cinemaCaption" class="cinema-caption"></p>
       <button id="cinemaContinueBtn" type="button" class="cinema-btn cinema-btn-primary">Mektuba Geç →</button>
+    </div>
+  </div>
+
+  <!-- 31 Aralık Büyük Final — Özel Atan Kalpli Zarf & Kendiliğinden Açılan Mektup Sahnesi -->
+  <div id="finaleStage" class="hidden finale-stage" role="dialog" aria-modal="true" aria-label="Büyük final mektubu">
+    <button id="finaleCloseBtn" type="button" class="finale-close-btn" aria-label="Kapat">✕</button>
+
+    <div id="finaleEnvelopeWrap" class="finale-envelope-wrap">
+      <div class="finale-env-back"></div>
+      <div class="finale-env-sheet" aria-hidden="true"></div>
+      <div class="finale-env-front"></div>
+      <div class="finale-env-flap"></div>
+      <button id="finaleHeartBtn" type="button" class="finale-heart-seal" aria-label="Zarfı aç">
+        <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+          <defs>
+            <linearGradient id="finaleHeartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff4d7e" />
+              <stop offset="55%" stop-color="#e11d48" />
+              <stop offset="100%" stop-color="#9f1239" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M32 56 C32 56 8 40.5 8 22.5 C8 14.2 14.5 8 22.2 8 C26.8 8 30.4 10.4 32 13.6 C33.6 10.4 37.2 8 41.8 8 C49.5 8 56 14.2 56 22.5 C56 40.5 32 56 32 56 Z"
+            fill="url(#finaleHeartGrad)"
+            stroke="#ffe4e6"
+            stroke-width="1.6"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div id="finalePaper" class="finale-paper">
+      <div id="finaleLetterBody" class="finale-letter-body"></div>
     </div>
   </div>
 
@@ -2245,6 +2523,19 @@
       function openModal(day) {
         if (!isDayUnlocked(day)) return;
         cancelPendingSeal();
+
+        // 31 Aralık Büyük Final: doğrudan havai fişek animasyonu -> "Notu Gör" -> atan kalpli zarf -> salt mektup
+        if (day === 31) {
+          lastFocusedDay = 31;
+          if (!state.opened.includes(31)) {
+            state.opened.push(31);
+            persistAllState();
+            updateStats();
+            renderCalendar();
+          }
+          playDayVideo(31, openFinaleEnvelopeStage);
+          return;
+        }
 
         const modal = document.getElementById('dayModal');
         const sealedView = document.getElementById('sealedView');
@@ -4100,7 +4391,7 @@
         caption.textContent = cfg.caption || '';
         const dayObj = getDayData(day);
         const hasMessage = Boolean(dayObj && dayObj.message && dayObj.message.trim());
-        contBtn.textContent = onDone ? (hasMessage ? 'Mektuba Geç →' : 'Devam Et →') : 'Kapat';
+        contBtn.textContent = day === 31 ? 'Notu Gör →' : (onDone ? (hasMessage ? 'Mektuba Geç →' : 'Devam Et →') : 'Kapat');
 
         const ctx = canvas.getContext('2d');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -4122,6 +4413,119 @@
           cinemaRaf = requestAnimationFrame(tick);
         }
         cinemaRaf = requestAnimationFrame(tick);
+      }
+
+      /* 31 Aralık Büyük Final — Özel Atan Kalpli Zarf & Yavaşça Açılan Salt Mektup */
+      let finaleActive = false;
+      let finaleOpened = false;
+      let finaleTimers = [];
+
+      function clearFinaleTimers() {
+        finaleTimers.forEach((id) => clearTimeout(id));
+        finaleTimers = [];
+      }
+
+      function buildFinaleTextSpans(text) {
+        const container = document.getElementById('finaleLetterBody');
+        container.innerHTML = '';
+        // Cümle/satır parçalarına ayırırken kullanıcının yazdığı hiçbir karakteri değiştirmez
+        const chunks = String(text || '').match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [String(text || '')];
+        const spans = [];
+        chunks.forEach((chunk) => {
+          if (/^\n+$/.test(chunk)) {
+            container.appendChild(document.createTextNode(chunk));
+            return;
+          }
+          const span = document.createElement('span');
+          span.className = 'finale-sentence';
+          span.textContent = chunk;
+          container.appendChild(span);
+          spans.push(span);
+        });
+        return spans;
+      }
+
+      function openFinaleEnvelopeStage() {
+        clearFinaleTimers();
+        if (activeModalDay !== null) closeModal();
+
+        finaleActive = true;
+        finaleOpened = false;
+
+        const stage = document.getElementById('finaleStage');
+        const env = document.getElementById('finaleEnvelopeWrap');
+        const paper = document.getElementById('finalePaper');
+        const body = document.getElementById('finaleLetterBody');
+
+        env.classList.remove('is-opening', 'is-dismissed');
+        paper.classList.remove('is-unfolded');
+        body.innerHTML = '';
+
+        document.body.style.overflow = 'hidden';
+        document.getElementById('appShell').inert = true;
+        stage.classList.remove('hidden');
+        requestAnimationFrame(() => stage.classList.add('is-visible'));
+        document.getElementById('finaleHeartBtn').focus({ preventScroll: true });
+      }
+
+      function triggerFinaleEnvelopeOpen(e) {
+        if (!finaleActive || finaleOpened) return;
+        finaleOpened = true;
+        haptic(35);
+
+        const heartBtn = document.getElementById('finaleHeartBtn');
+        const rect = heartBtn.getBoundingClientRect();
+        spawnSnowSplash(
+          (e && e.clientX) || rect.left + rect.width / 2,
+          (e && e.clientY) || rect.top + rect.height / 2
+        );
+
+        const env = document.getElementById('finaleEnvelopeWrap');
+        const paper = document.getElementById('finalePaper');
+        const day31 = getDayData(31);
+        const spans = buildFinaleTextSpans(day31 ? day31.message : '');
+
+        // 1) Kalp çözülür, kapak 3D açılır, kağıt zarftan yukarı çıkar
+        env.classList.add('is-opening');
+
+        // 2) Zarf kaybolur, kağıt kendi kendine açılır + büyük konfeti
+        finaleTimers.push(
+          setTimeout(() => {
+            if (!finaleActive) return;
+            env.classList.add('is-dismissed');
+            paper.classList.add('is-unfolded');
+            fireConfetti(true);
+          }, reducedMotion ? 20 : 1050)
+        );
+
+        // 3) Sadece yazdıkların yavaşça cümle cümle belirir
+        const baseDelay = reducedMotion ? 30 : 1650;
+        const stepMs = reducedMotion ? 0 : 720;
+        spans.forEach((sp, idx) => {
+          finaleTimers.push(
+            setTimeout(() => {
+              if (!finaleActive) return;
+              sp.classList.add('is-shown');
+            }, baseDelay + idx * stepMs)
+          );
+        });
+      }
+
+      function closeFinaleStage() {
+        clearFinaleTimers();
+        finaleActive = false;
+        finaleOpened = false;
+
+        const stage = document.getElementById('finaleStage');
+        stage.classList.remove('is-visible');
+        document.body.style.overflow = '';
+        document.getElementById('appShell').inert = false;
+        setTimeout(() => {
+          if (!finaleActive) stage.classList.add('hidden');
+        }, reducedMotion ? 10 : 480);
+
+        const card31 = document.querySelector('#calendarGrid [data-day="31"]');
+        if (card31) card31.focus({ preventScroll: true });
       }
 
       /* ==========================================================================
@@ -4456,8 +4860,16 @@
         document.getElementById('prevDayBtn').addEventListener('click', () => navigateModal(-1));
         document.getElementById('nextDayBtn').addEventListener('click', () => navigateModal(1));
 
-        // Klavye kısayolları (Video + Giriş Ekranı + Gün Modalı + Anı Defteri)
+        // 31 Aralık özel zarf kontrolleri
+        document.getElementById('finaleHeartBtn').addEventListener('click', triggerFinaleEnvelopeOpen);
+        document.getElementById('finaleCloseBtn').addEventListener('click', closeFinaleStage);
+
+        // Klavye kısayolları (Final Zarf + Video + Giriş Ekranı + Gün Modalı + Anı Defteri)
         document.addEventListener('keydown', (e) => {
+          if (finaleActive) {
+            if (e.key === 'Escape') { e.preventDefault(); closeFinaleStage(); }
+            return;
+          }
           if (cinemaActive) {
             if (e.key === 'Escape') { e.preventDefault(); stopDayVideo(true); }
             return;
