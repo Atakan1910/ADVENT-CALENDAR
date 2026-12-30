@@ -880,13 +880,18 @@
       opacity: 0;
       z-index: 2;
       transition:
-        transform 1.35s cubic-bezier(0.19, 1, 0.22, 1) 0.26s,
-        opacity 0.55s ease 0.22s;
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+        opacity 0.35s ease 0.18s;
     }
 
     .finale-envelope-wrap.is-opening .finale-env-sheet {
       opacity: 1;
-      transform: translateY(-92%) scale(1.03);
+      transform: translateY(-76%) scale(1.01);
+    }
+
+    .finale-envelope-wrap.is-dismissed .finale-env-sheet {
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
 
     /* Zarfın ön cephe üçgenleri */
@@ -985,6 +990,35 @@
       pointer-events: none;
     }
 
+    /* Kağıdın zarftan çıkıp adım adım büyüyerek kullanıcıya yaklaşma animasyonu */
+    @keyframes finale-paper-approach {
+      0% {
+        opacity: 0;
+        transform: perspective(1400px) translateY(-14px) scale(0.45) rotateX(14deg);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(200, 29, 78, 0.12);
+      }
+      14% {
+        opacity: 1;
+        transform: perspective(1400px) translateY(-34px) scale(0.54) rotateX(11deg);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(200, 29, 78, 0.15);
+      }
+      40% {
+        opacity: 1;
+        transform: perspective(1400px) translateY(-22px) scale(0.69) rotateX(7deg);
+        box-shadow: 0 26px 68px rgba(0, 0, 0, 0.64), 0 0 44px rgba(200, 29, 78, 0.18);
+      }
+      70% {
+        opacity: 1;
+        transform: perspective(1400px) translateY(-8px) scale(0.87) rotateX(3deg);
+        box-shadow: 0 34px 86px rgba(0, 0, 0, 0.72), 0 0 56px rgba(200, 29, 78, 0.2);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1400px) translateY(0) scale(1) rotateX(0deg);
+        box-shadow: 0 38px 98px rgba(0, 0, 0, 0.78), 0 0 64px rgba(200, 29, 78, 0.22);
+      }
+    }
+
     /* Kendiliğinden açılan salt mektup kağıdı (başlık yok, gün yok, şarkı yok) */
     .finale-paper {
       position: fixed;
@@ -1002,19 +1036,13 @@
         linear-gradient(180deg, #fdfaf4 0%, #f7efe2 100%);
       color: #241332;
       border: 1.5px solid rgba(216, 180, 254, 0.65);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(200, 29, 78, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       z-index: 78;
       opacity: 0;
       transform-origin: center center;
-      transform: perspective(1400px) translateY(-28px) scale(0.54) rotateX(24deg);
-      clip-path: inset(27% 0% 27% 0% round 1.35rem);
+      transform: perspective(1400px) translateY(-14px) scale(0.45) rotateX(14deg);
       pointer-events: none;
-      will-change: transform, opacity, clip-path;
-      transition:
-        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 1.6s cubic-bezier(0.19, 1, 0.22, 1),
-        clip-path 1.55s cubic-bezier(0.19, 1, 0.22, 1),
-        box-shadow 1.4s ease;
+      will-change: transform, opacity;
     }
 
     .finale-paper-frame {
@@ -1035,7 +1063,7 @@
       pointer-events: none;
     }
 
-    /* Katlı kağıt ortasındaki yumuşak kat izi — kağıt açıldıkça silinir */
+    /* Katlı kağıt ortasındaki yumuşak kat izi — kağıt yaklaşıp açıldıkça silinir */
     .finale-paper-frame::after {
       content: '';
       position: absolute;
@@ -1054,7 +1082,7 @@
       opacity: 0.65;
       pointer-events: none;
       z-index: 3;
-      transition: opacity 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+      transition: opacity 1.5s ease 0.7s;
     }
 
     @media (min-width: 640px) {
@@ -1067,24 +1095,25 @@
       }
     }
 
-    /* Aşama 1: Kağıt zarftan yükselip katlı halde bize doğru süzülür */
-    .finale-paper.is-rising {
-      opacity: 1;
-      transform: perspective(1400px) translateY(-14px) scale(0.74) rotateX(13deg);
-      clip-path: inset(21% 0% 21% 0% round 1.35rem);
-    }
-
-    /* Aşama 2: Kağıt yavaşça tamamen açılır ve okuma mesafesine yaklaşır */
+    /* Kağıt zarftan yükselip adım adım büyüyerek okuma mesafesine yaklaşır */
     .finale-paper.is-unfolded {
-      opacity: 1;
-      transform: perspective(1400px) translateY(0) scale(1) rotateX(0deg);
-      clip-path: inset(0% 0% 0% 0% round 1.5rem);
-      box-shadow: 0 38px 98px rgba(0, 0, 0, 0.78), 0 0 64px rgba(200, 29, 78, 0.22);
+      animation: finale-paper-approach 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       pointer-events: auto;
     }
 
     .finale-paper.is-unfolded .finale-paper-frame::after {
       opacity: 0;
+    }
+
+    /* Kağıdın tam ortasından başlayıp tüm kağıdı kaplayan spiral filigran */
+    .finale-spiral-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.13;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .finale-ornament-top {
@@ -1797,6 +1826,18 @@
 
     <div id="finalePaper" class="finale-paper">
       <div class="finale-paper-frame">
+        <!-- Kağıdın tam ortasından başlayıp kenarlara kadar genişleyen spiral -->
+        <svg class="finale-spiral-bg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="finaleSpiralGrad" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#c81d4e" />
+              <stop offset="45%" stop-color="#b9895e" />
+              <stop offset="100%" stop-color="#8b5cf6" />
+            </radialGradient>
+          </defs>
+          <path id="finaleSpiralPath" fill="none" stroke="url(#finaleSpiralGrad)" stroke-width="1.35" stroke-linecap="round" />
+        </svg>
+
         <!-- Arka plan filigran lotus -->
         <svg class="finale-watermark" viewBox="0 0 120 120" aria-hidden="true">
           <use href="#lotus-symbol" />
@@ -4677,9 +4718,30 @@
         return spans;
       }
 
+      function ensureFinaleSpiral() {
+        const path = document.getElementById('finaleSpiralPath');
+        if (!path || path.getAttribute('d')) return;
+        const cx = 300;
+        const cy = 400;
+        const turns = 12;
+        const maxR = 540;
+        const steps = 720;
+        let d = '';
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const a = t * turns * Math.PI * 2;
+          const r = t * maxR;
+          const x = (cx + Math.cos(a) * r).toFixed(1);
+          const y = (cy + Math.sin(a) * r).toFixed(1);
+          d += (i === 0 ? 'M' : 'L') + x + ' ' + y;
+        }
+        path.setAttribute('d', d);
+      }
+
       function openFinaleEnvelopeStage() {
         clearFinaleTimers();
         if (activeModalDay !== null) closeModal();
+        ensureFinaleSpiral();
 
         finaleActive = true;
         finaleOpened = false;
@@ -4690,7 +4752,7 @@
         const body = document.getElementById('finaleLetterBody');
 
         env.classList.remove('is-opening', 'is-dismissed');
-        paper.classList.remove('is-rising', 'is-unfolded');
+        paper.classList.remove('is-unfolded');
         body.innerHTML = '';
 
         document.body.style.overflow = 'hidden';
@@ -4717,29 +4779,28 @@
         const day31 = getDayData(31);
         const spans = buildFinaleTextSpans(day31 ? day31.message : '');
 
-        // 1) Kalp yumuşakça çözülür, kapak 3D açılır, katlı kağıt zarftan yukarı doğru kalkar
+        // 1) Kalp çözülür, kapak 3D açılır, kağıt zarftan yukarı doğru çıkar
         env.classList.add('is-opening');
 
-        // 2) Kağıt tepeye yaklaşırken zarf yumuşakça aşağı süzülür, kağıt katlı halde bize yaklaşır
+        // 2) Kağıt zarftan çıktığı noktadan itibaren adım adım büyüyerek kullanıcıya yaklaşır
         finaleTimers.push(
           setTimeout(() => {
             if (!finaleActive) return;
             env.classList.add('is-dismissed');
-            paper.classList.add('is-rising');
-          }, reducedMotion ? 15 : 960)
+            paper.classList.add('is-unfolded');
+          }, reducedMotion ? 15 : 920)
         );
 
-        // 3) Kağıt yavaşça tamamen açılır ve okuma mesafesine yaklaşır + konfeti
+        // 3) Kağıt yaklaşırken konfeti patlar
         finaleTimers.push(
           setTimeout(() => {
             if (!finaleActive) return;
-            paper.classList.add('is-unfolded');
             fireConfetti(true);
-          }, reducedMotion ? 30 : 1480)
+          }, reducedMotion ? 30 : 2050)
         );
 
-        // 4) Kağıt açıldıktan sonra sadece yazdıkların yavaşça cümle cümle belirir
-        const baseDelay = reducedMotion ? 45 : 2350;
+        // 4) Kağıt tamamen yaklaştıktan sonra sadece yazdıkların yavaşça cümle cümle belirir
+        const baseDelay = reducedMotion ? 45 : 2750;
         const stepMs = reducedMotion ? 0 : 740;
         spans.forEach((sp, idx) => {
           finaleTimers.push(
