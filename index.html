@@ -4437,35 +4437,30 @@
             ctx.fillStyle = 'rgba(6, 2, 13, 0.24)';
             ctx.fillRect(0, 0, w, h);
 
-            // Sinematik açılış + 5 kat daha yoğun büyük havai fişek gösterisi
+            // Sinematik açılış + 3 kat yoğunlukta havai fişek gösterisi
             if (elapsed >= nextAutoMs) {
               if (autoIdx === 0) {
                 launchRocket(cx, h * 0.30, true, '#ff3b6b');
-                launchRocket(cx - Math.min(w * 0.28, 180), h * 0.36, false, '#fde047');
-                launchRocket(cx + Math.min(w * 0.28, 180), h * 0.36, false, '#d8b4fe');
-                nextAutoMs = elapsed + 130;
+                launchRocket(cx - Math.min(w * 0.25, 165), h * 0.36, false, '#fde047');
+                nextAutoMs = elapsed + 160;
               } else if (autoIdx === 1) {
-                launchRocket(cx - Math.min(w * 0.16, 110), h * 0.24, true, '#fda4af');
-                launchRocket(cx + Math.min(w * 0.16, 110), h * 0.24, true, '#fde047');
-                launchRocket(w * 0.14, h * 0.32, false, '#f97316');
-                launchRocket(w * 0.86, h * 0.32, false, '#f5ecff');
-                nextAutoMs = elapsed + 140;
-              } else if (autoIdx === 2) {
-                for (let k = 0; k < 5; k++) {
-                  const rx = w * (0.12 + k * 0.19 + (Math.random() - 0.5) * 0.05);
-                  const ry = h * (0.16 + Math.random() * 0.30);
-                  launchRocket(rx, ry, k % 2 === 0, fwColors[(k + 1) % fwColors.length]);
-                }
+                launchRocket(cx + Math.min(w * 0.25, 165), h * 0.36, false, '#d8b4fe');
+                launchRocket(cx - Math.min(w * 0.14, 95), h * 0.24, true, '#fda4af');
                 nextAutoMs = elapsed + 170;
+              } else if (autoIdx === 2) {
+                launchRocket(cx + Math.min(w * 0.14, 95), h * 0.24, true, '#fde047');
+                launchRocket(w * 0.16, h * 0.30, false, '#f97316');
+                launchRocket(w * 0.84, h * 0.30, false, '#f5ecff');
+                nextAutoMs = elapsed + 220;
               } else {
-                const salvo = 3 + (autoIdx % 2);
+                const salvo = autoIdx % 3 === 0 ? 3 : 2;
                 for (let k = 0; k < salvo; k++) {
                   const isH = (autoIdx + k) % 2 === 1;
-                  const rx = w * (0.08 + Math.random() * 0.84);
-                  const ry = h * (0.12 + Math.random() * 0.44);
+                  const rx = w * (0.10 + Math.random() * 0.80);
+                  const ry = h * (0.13 + Math.random() * 0.42);
                   launchRocket(rx, ry, isH, fwColors[(autoIdx + k * 2) % fwColors.length]);
                 }
-                nextAutoMs = elapsed + 150 + Math.random() * 110;
+                nextAutoMs = elapsed + 210 + Math.random() * 130;
               }
               autoIdx++;
             }
