@@ -871,22 +871,43 @@
       top: 36px;
       bottom: 14px;
       border-radius: 10px;
+      padding: 10px 12px;
+      overflow: hidden;
       background:
         linear-gradient(180deg, transparent 47%, rgba(140, 102, 72, 0.14) 50%, transparent 53%),
         linear-gradient(180deg, #fdfaf4 0%, #f7efe2 100%);
-      border: 1px solid rgba(186, 142, 102, 0.32);
+      border: 1px solid rgba(186, 142, 102, 0.35);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       transform: translateY(0) scale(0.95);
       opacity: 0;
       z-index: 2;
       transition:
-        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
-        opacity 0.35s ease 0.18s;
+        transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+        opacity 0.45s ease 0.18s;
+    }
+
+    .finale-env-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(186, 142, 102, 0.28);
+      pointer-events: none;
+    }
+
+    .finale-env-sheet-art {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+      opacity: 0.78;
     }
 
     .finale-envelope-wrap.is-opening .finale-env-sheet {
       opacity: 1;
-      transform: translateY(-76%) scale(1.01);
+      transform: translateY(-78%) scale(1.01);
     }
 
     .finale-envelope-wrap.is-dismissed .finale-env-sheet {
@@ -1015,9 +1036,9 @@
       pointer-events: none;
       will-change: transform, opacity;
       transition:
-        opacity 0.35s ease,
-        transform 1.85s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.45s ease,
+        transform 3.1s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 3.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .finale-paper-frame {
@@ -1779,7 +1800,27 @@
 
     <div id="finaleEnvelopeWrap" class="finale-envelope-wrap">
       <div class="finale-env-back"></div>
-      <div class="finale-env-sheet" aria-hidden="true"></div>
+      <div class="finale-env-sheet" aria-hidden="true">
+        <div class="finale-env-sheet-art">
+          <svg width="168" height="28" viewBox="0 0 168 28" fill="none">
+            <path d="M68 14 C54 14 48 7 38 7 C30 7 27 15 33 18 C37 20 41 15 37 12" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M18 14.5 C16.6 12.8 14 13.6 14.5 15.6 C15 17.2 18 19.2 18 19.2 C18 19.2 21 17.2 21.5 15.6 C22 13.6 19.4 12.8 18 14.5 Z" fill="#c81d4e" opacity="0.65" />
+            <g transform="translate(72 2) scale(0.2)">
+              <use href="#lotus-symbol" />
+            </g>
+            <path d="M100 14 C114 14 120 7 130 7 C138 7 141 15 135 18 C131 20 127 15 131 12" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M150 14.5 C148.6 12.8 146 13.6 146.5 15.6 C147 17.2 150 19.2 150 19.2 C150 19.2 153 17.2 153.5 15.6 C154 13.6 151.4 12.8 150 14.5 Z" fill="#c81d4e" opacity="0.65" />
+          </svg>
+          <!-- Kağıdın üst yarısında beliren zarif yazı & çam ağacı silüeti -->
+          <svg width="210" height="44" viewBox="0 0 210 44" fill="none">
+            <line x1="42" y1="7" x2="168" y2="7" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" opacity="0.34" />
+            <line x1="54" y1="16" x2="156" y2="16" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" opacity="0.28" />
+            <line x1="66" y1="25" x2="144" y2="25" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" opacity="0.22" />
+            <path d="M18 10 L24 21 L21 21 L28 33 L8 33 L15 21 L12 21 Z" fill="#2d4a3e" opacity="0.24" />
+            <path d="M192 10 L198 21 L195 21 L202 33 L182 33 L189 21 L186 21 Z" fill="#2d4a3e" opacity="0.24" />
+          </svg>
+        </div>
+      </div>
       <div class="finale-env-front"></div>
       <div class="finale-env-flap"></div>
       <button id="finaleHeartBtn" type="button" class="finale-heart-seal" aria-label="Zarfı aç">
@@ -4751,16 +4792,16 @@
         const day31 = getDayData(31);
         const spans = buildFinaleTextSpans(day31 ? day31.message : '');
 
-        // 1) Kalp çözülür, kapak 3D açılır, kağıt zarftan yukarı doğru çıkar
+        // 1) Kalp çözülür, kapak 3D açılır, silüetli kağıt zarftan yukarı doğru çıkar
         env.classList.add('is-opening');
 
-        // 2) Kağıt zarftan çıktığı noktadan itibaren adım adım büyüyerek kullanıcıya yaklaşır
+        // 2) Kağıt zarftan çıktığı yerden yavaşça ve kesintisizce kullanıcıya yaklaşır
         finaleTimers.push(
           setTimeout(() => {
             if (!finaleActive) return;
             env.classList.add('is-dismissed');
             paper.classList.add('is-unfolded');
-          }, reducedMotion ? 15 : 920)
+          }, reducedMotion ? 15 : 1150)
         );
 
         // 3) Kağıt yaklaşırken konfeti patlar
@@ -4768,11 +4809,11 @@
           setTimeout(() => {
             if (!finaleActive) return;
             fireConfetti(true);
-          }, reducedMotion ? 30 : 2050)
+          }, reducedMotion ? 30 : 2850)
         );
 
         // 4) Kağıt tamamen yaklaştıktan sonra sadece yazdıkların yavaşça cümle cümle belirir
-        const baseDelay = reducedMotion ? 45 : 2750;
+        const baseDelay = reducedMotion ? 45 : 3750;
         const stepMs = reducedMotion ? 0 : 740;
         spans.forEach((sp, idx) => {
           finaleTimers.push(
