@@ -1942,10 +1942,18 @@
         }
       }
 
+      function getUnlockTimeForDay(day) {
+        return day === 31 ? '23:59:00' : CONFIG.unlockHour;
+      }
+
+      function getUnlockTimeLabelForDay(day) {
+        return day === 31 ? '23:59' : '08:00';
+      }
+
       function getUnlockDateForDay(day) {
         const m = String(CONFIG.month).padStart(2, '0');
         const d = String(day).padStart(2, '0');
-        return new Date(`${CONFIG.year}-${m}-${d}T${CONFIG.unlockHour}${CONFIG.tzOffset}`);
+        return new Date(`${CONFIG.year}-${m}-${d}T${getUnlockTimeForDay(day)}${CONFIG.tzOffset}`);
       }
 
       function isTimeUnlocked(day) {
@@ -2029,7 +2037,7 @@
         const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
         const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
 
-        labelEl.textContent = `${next.day} Aralık 08:00'e Kalan`;
+        labelEl.textContent = `${next.day} Aralık ${next.day === 31 ? "23:59'a" : "08:00'e"} Kalan`;
         valueEl.textContent = days > 0 ? `${days}g ${h}:${m}:${s}` : `${h}:${m}:${s}`;
       }
 
@@ -2069,7 +2077,7 @@
 
       function getCardAriaLabel(item, unlocked, opened, isToday) {
         const prefix = `${item.day} Aralık${isToday ? ', bugünün zarfı' : ''}`;
-        if (!unlocked) return `${prefix}: kilitli, ${item.day} Aralık saat 08:00'de açılır`;
+        if (!unlocked) return `${prefix}: kilitli, ${item.day} Aralık saat ${item.day === 31 ? "23:59'da" : "08:00'de"} açılır`;
         if (opened) return item.title ? `${prefix}: açıldı, ${item.title}` : `${prefix}: açıldı`;
         return `${prefix}: zarfı aç`;
       }
@@ -2145,7 +2153,7 @@
           const bottomText = awaitingApproval
             ? `<p class="text-[11px] text-[#e9c993] text-center">Hazırlanıyor ✨</p>`
             : !unlocked
-            ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • 08:00</p>`
+            ? `<p class="text-[11px] text-[#bda4d9]/65 text-center">${item.day} Aralık • ${getUnlockTimeLabelForDay(item.day)}</p>`
             : opened
             ? (item.title
                 ? `<p class="text-xs sm:text-sm font-medium text-[#fdf9f3] line-clamp-2 leading-snug text-center">${escapeHtml(item.title)}</p>`
@@ -2190,7 +2198,7 @@
           if (isTimeUnlocked(day) && !isGiftApproved(day)) {
             showToast('Bu sürpriz henüz senin için hazırlanıyor Azra, çok yakında açılacak.');
           } else {
-            showToast(`Sabırsızlanma Azra, bu zarf ${day} Aralık saat 08:00'de açılacak.`);
+            showToast(`Sabırsızlanma Azra, bu zarf ${day} Aralık saat ${day === 31 ? "23:59'da" : "08:00'de"} açılacak.`);
           }
           return;
         }
