@@ -859,7 +859,6 @@
       inset: 0;
       border-radius: 14px;
       background: linear-gradient(160deg, #351852 0%, #210e36 100%);
-      border: 1.5px solid rgba(216, 180, 254, 0.35);
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 50px rgba(200, 29, 78, 0.22);
     }
 
@@ -880,10 +879,12 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       transform: translateY(0) scale(0.95);
       opacity: 0;
+      visibility: hidden;
       z-index: 2;
       transition:
         transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
-        opacity 0.45s ease 0.18s;
+        opacity 0.45s ease 0.18s,
+        visibility 0s linear 0.18s;
     }
 
     .finale-env-sheet::before {
@@ -907,7 +908,12 @@
 
     .finale-envelope-wrap.is-opening .finale-env-sheet {
       opacity: 1;
+      visibility: visible;
       transform: translateY(-78%) scale(1.01);
+      transition:
+        transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+        opacity 0.45s ease 0.18s,
+        visibility 0s linear 0s;
     }
 
     .finale-envelope-wrap.is-dismissed .finale-env-sheet {
@@ -923,15 +929,16 @@
       z-index: 3;
       pointer-events: none;
       overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(216, 180, 254, 0.22);
     }
 
     .finale-env-front::before {
       content: '';
       position: absolute;
-      inset: 0;
+      inset: -1px;
       background:
-        linear-gradient(to top right, #2b1344 49.5%, transparent 50.5%) left bottom / 51% 100% no-repeat,
-        linear-gradient(to top left, #26103d 49.5%, transparent 50.5%) right bottom / 51% 100% no-repeat;
+        linear-gradient(to top right, #2b1344 49.6%, transparent 50.4%) left bottom / 51% 100% no-repeat,
+        linear-gradient(to top left, #26103d 49.6%, transparent 50.4%) right bottom / 51% 100% no-repeat;
     }
 
     .finale-env-front::after {
@@ -1020,6 +1027,8 @@
       max-height: 92dvh;
       height: fit-content;
       overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       border-radius: 1.35rem;
       padding: 0.65rem;
       background:
@@ -1039,6 +1048,10 @@
         opacity 0.45s ease,
         transform 3.1s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 3.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-paper::-webkit-scrollbar {
+      display: none;
     }
 
     .finale-paper-frame {
