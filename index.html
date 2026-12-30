@@ -983,13 +983,16 @@
       position: fixed;
       inset: 0;
       margin: auto;
-      width: min(92vw, 39rem);
-      max-height: 82vh;
+      width: min(92vw, 40rem);
+      max-height: 84vh;
       height: fit-content;
       overflow-y: auto;
       border-radius: 1.5rem;
-      padding: 2.2rem 1.75rem;
-      background: linear-gradient(180deg, #fdf9f3 0%, #f8f1e6 100%);
+      padding: 1.15rem;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(232, 160, 191, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 84% 88%, rgba(212, 175, 55, 0.12) 0%, transparent 48%),
+        linear-gradient(180deg, #fdfaf4 0%, #f7efe2 100%);
       color: #241332;
       border: 1.5px solid rgba(216, 180, 254, 0.65);
       box-shadow: 0 36px 96px rgba(0, 0, 0, 0.78), 0 0 60px rgba(200, 29, 78, 0.22);
@@ -1001,9 +1004,31 @@
       transition: opacity 0.75s var(--ease-editorial), transform 1.05s var(--ease-editorial);
     }
 
+    .finale-paper-frame {
+      position: relative;
+      border-radius: 1.05rem;
+      border: 1px solid rgba(186, 142, 102, 0.34);
+      padding: 1.65rem 1.35rem 2.1rem;
+      overflow: hidden;
+      background: rgba(255, 253, 249, 0.38);
+    }
+
+    .finale-paper-frame::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(200, 29, 78, 0.12);
+      pointer-events: none;
+    }
+
     @media (min-width: 640px) {
       .finale-paper {
-        padding: 2.9rem 2.75rem;
+        padding: 1.4rem;
+      }
+
+      .finale-paper-frame {
+        padding: 2.15rem 2.35rem 2.55rem;
       }
     }
 
@@ -1013,7 +1038,71 @@
       pointer-events: auto;
     }
 
+    .finale-ornament-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .finale-ornament-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1.6rem;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .finale-watermark {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 15rem;
+      height: 15rem;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .finale-pines-left,
+    .finale-pines-right {
+      position: absolute;
+      bottom: 4px;
+      width: 6.4rem;
+      height: auto;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .finale-pines-left {
+      left: 8px;
+    }
+
+    .finale-pines-right {
+      right: 8px;
+      transform: scaleX(-1);
+    }
+
+    @media (min-width: 640px) {
+      .finale-pines-left,
+      .finale-pines-right {
+        width: 7.8rem;
+        opacity: 0.18;
+      }
+    }
+
     .finale-letter-body {
+      position: relative;
+      z-index: 2;
       font-family: 'Playfair Display', Georgia, serif;
       font-size: 1.05rem;
       line-height: 1.95;
@@ -1658,7 +1747,63 @@
     </div>
 
     <div id="finalePaper" class="finale-paper">
-      <div id="finaleLetterBody" class="finale-letter-body"></div>
+      <div class="finale-paper-frame">
+        <!-- Arka plan filigran lotus -->
+        <svg class="finale-watermark" viewBox="0 0 120 120" aria-hidden="true">
+          <use href="#lotus-symbol" />
+        </svg>
+
+        <!-- Üst süsleme: Spiral kıvrımlar + Lotus + Minik kalpler -->
+        <div class="finale-ornament-top" aria-hidden="true">
+          <svg width="112" height="28" viewBox="0 0 112 28" fill="none">
+            <path d="M106 14 C86 14 78 5 64 5 C52 5 48 16 56 20 C62 23 67 16 62 12 C58 9 54 13 56 16" stroke="#b9895e" stroke-width="1.25" stroke-linecap="round" />
+            <path d="M46 14 C34 14 28 21 18 20 C11 19 9 12 15 10 C19 9 21 14 17 16" stroke="#b9895e" stroke-width="1.1" stroke-linecap="round" opacity="0.82" />
+            <path d="M6.5 14.5 C5 12.6 2 13.4 2.5 15.8 C3 17.6 6.5 20 6.5 20 C6.5 20 10 17.6 10.5 15.8 C11 13.4 8 12.6 6.5 14.5 Z" fill="#c81d4e" opacity="0.72" />
+          </svg>
+          <svg width="34" height="34" viewBox="0 0 120 120" style="flex-shrink:0; filter: drop-shadow(0 2px 6px rgba(200,29,78,0.18));">
+            <use href="#lotus-symbol" />
+          </svg>
+          <svg width="112" height="28" viewBox="0 0 112 28" fill="none" style="transform: scaleX(-1);">
+            <path d="M106 14 C86 14 78 5 64 5 C52 5 48 16 56 20 C62 23 67 16 62 12 C58 9 54 13 56 16" stroke="#b9895e" stroke-width="1.25" stroke-linecap="round" />
+            <path d="M46 14 C34 14 28 21 18 20 C11 19 9 12 15 10 C19 9 21 14 17 16" stroke="#b9895e" stroke-width="1.1" stroke-linecap="round" opacity="0.82" />
+            <path d="M6.5 14.5 C5 12.6 2 13.4 2.5 15.8 C3 17.6 6.5 20 6.5 20 C6.5 20 10 17.6 10.5 15.8 C11 13.4 8 12.6 6.5 14.5 Z" fill="#c81d4e" opacity="0.72" />
+          </svg>
+        </div>
+
+        <div id="finaleLetterBody" class="finale-letter-body"></div>
+
+        <!-- Alt süsleme: Spiral kıvrımlar + Kalp -->
+        <div class="finale-ornament-bottom" aria-hidden="true">
+          <svg width="210" height="26" viewBox="0 0 210 26" fill="none">
+            <path d="M90 13 C72 13 65 21 52 21 C41 21 38 11 45 8 C50 6 54 12 50 15 C47 17 44 14 46 12" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M36 13 C25 13 20 7 12 9 C7 10 7 16 12 17" stroke="#b9895e" stroke-width="1.05" stroke-linecap="round" opacity="0.75" />
+            <path d="M105 9.2 C102.5 5.8 97 7.2 97.9 11.4 C98.9 15.6 105 19.6 105 19.6 C105 19.6 111.1 15.6 112.1 11.4 C113 7.2 107.5 5.8 105 9.2 Z" fill="#c81d4e" opacity="0.86" />
+            <path d="M120 13 C138 13 145 21 158 21 C169 21 172 11 165 8 C160 6 156 12 160 15 C163 17 166 14 164 12" stroke="#b9895e" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M174 13 C185 13 190 7 198 9 C203 10 203 16 198 17" stroke="#b9895e" stroke-width="1.05" stroke-linecap="round" opacity="0.75" />
+          </svg>
+        </div>
+
+        <!-- Alt köşe çam ağacı silüetleri -->
+        <svg class="finale-pines-left" viewBox="0 0 130 96" fill="none" aria-hidden="true">
+          <!-- Büyük çam -->
+          <path d="M34 10 L46 31 L40 31 L53 53 L45 53 L60 79 L8 79 L23 53 L15 53 L28 31 L22 31 Z" fill="#2d4a3e" />
+          <rect x="31" y="79" width="6" height="12" rx="1.5" fill="#4a3728" />
+          <!-- Orta çam -->
+          <path d="M74 30 L84 47 L79 47 L90 65 L83 65 L95 83 L53 83 L65 65 L58 65 L69 47 L64 47 Z" fill="#3a5c4d" opacity="0.85" />
+          <rect x="72" y="83" width="4.5" height="9" rx="1" fill="#4a3728" opacity="0.85" />
+          <!-- Küçük çam -->
+          <path d="M107 48 L114 61 L110 61 L119 75 L114 75 L123 86 L91 86 L100 75 L95 75 L104 61 L100 61 Z" fill="#4a6e5d" opacity="0.65" />
+          <rect x="105.5" y="86" width="3" height="6" rx="1" fill="#4a3728" opacity="0.65" />
+        </svg>
+        <svg class="finale-pines-right" viewBox="0 0 130 96" fill="none" aria-hidden="true">
+          <path d="M34 10 L46 31 L40 31 L53 53 L45 53 L60 79 L8 79 L23 53 L15 53 L28 31 L22 31 Z" fill="#2d4a3e" />
+          <rect x="31" y="79" width="6" height="12" rx="1.5" fill="#4a3728" />
+          <path d="M74 30 L84 47 L79 47 L90 65 L83 65 L95 83 L53 83 L65 65 L58 65 L69 47 L64 47 Z" fill="#3a5c4d" opacity="0.85" />
+          <rect x="72" y="83" width="4.5" height="9" rx="1" fill="#4a3728" opacity="0.85" />
+          <path d="M107 48 L114 61 L110 61 L119 75 L114 75 L123 86 L91 86 L100 75 L95 75 L104 61 L100 61 Z" fill="#4a6e5d" opacity="0.65" />
+          <rect x="105.5" y="86" width="3" height="6" rx="1" fill="#4a3728" opacity="0.65" />
+        </svg>
+      </div>
     </div>
   </div>
 
