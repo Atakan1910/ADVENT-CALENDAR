@@ -2538,10 +2538,7 @@
         return new Date(`${CONFIG.year}-${m}-${d}T${getUnlockTimeForDay(day)}${CONFIG.tzOffset}`);
       }
 
-      const PREVIEW_DAY = Number(new URLSearchParams(location.search).get('preview')) || null;
-
       function isTimeUnlocked(day) {
-        if (PREVIEW_DAY === day) return true;
         return now() >= getUnlockDateForDay(day).getTime();
       }
 
