@@ -1018,19 +1018,17 @@
       pointer-events: none;
     }
 
-    /* Kendiliğinden açılan salt mektup kağıdı (başlık yok, gün yok, şarkı yok) */
+    /* Kendiliğinden açılan salt mektup kağıdı (başlık yok, gün yok, şarkı yok, kaydırma yok) */
     .finale-paper {
       position: fixed;
       inset: 0;
       margin: auto;
-      width: min(95vw, 40rem);
-      max-height: 92dvh;
+      width: min(95vw, 44rem);
+      max-height: 94dvh;
       height: fit-content;
-      overflow-y: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      overflow: hidden;
       border-radius: 1.35rem;
-      padding: 0.65rem;
+      padding: 0.6rem;
       background:
         radial-gradient(circle at 18% 12%, rgba(232, 160, 191, 0.14) 0%, transparent 45%),
         radial-gradient(circle at 84% 88%, rgba(212, 175, 55, 0.12) 0%, transparent 48%),
@@ -1050,15 +1048,11 @@
         box-shadow 3.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .finale-paper::-webkit-scrollbar {
-      display: none;
-    }
-
     .finale-paper-frame {
       position: relative;
       border-radius: 0.95rem;
       border: 1px solid rgba(186, 142, 102, 0.34);
-      padding: 0.9rem 1rem 1.05rem;
+      padding: 0.95rem 1.05rem 1.05rem;
       overflow: hidden;
       background: rgba(255, 253, 249, 0.38);
     }
@@ -1096,15 +1090,15 @@
 
     @media (min-width: 640px) {
       .finale-paper {
-        width: min(92vw, 40rem);
-        max-height: 86vh;
+        width: min(92vw, 44rem);
+        max-height: 92vh;
         border-radius: 1.5rem;
-        padding: 1.4rem;
+        padding: 1.35rem;
       }
 
       .finale-paper-frame {
         border-radius: 1.05rem;
-        padding: 2.05rem 2.25rem 2.35rem;
+        padding: 1.85rem 2.25rem 2.05rem;
       }
     }
 
@@ -1193,17 +1187,17 @@
       position: relative;
       z-index: 2;
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(0.76rem, 2.95vw, 0.85rem);
-      line-height: 1.5;
+      font-size: clamp(0.8rem, 3.1vw, 0.89rem);
+      line-height: 1.54;
       color: #241332;
       white-space: pre-line;
       margin: 0;
     }
 
-    @media (max-height: 620px) and (max-width: 639px) {
+    @media (max-height: 650px) and (max-width: 639px) {
       .finale-letter-body {
-        font-size: 0.72rem;
-        line-height: 1.4;
+        font-size: 0.74rem;
+        line-height: 1.42;
       }
 
       .finale-ornament-top {
@@ -1220,12 +1214,12 @@
     @media (min-width: 640px) {
       .finale-ornament-top {
         gap: 0.5rem;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1.05rem;
         transform: none;
       }
 
       .finale-ornament-bottom {
-        margin-top: 1.4rem;
+        margin-top: 1.15rem;
         transform: none;
       }
 
@@ -1241,8 +1235,8 @@
       }
 
       .finale-letter-body {
-        font-size: 1.06rem;
-        line-height: 1.85;
+        font-size: clamp(0.96rem, 1.3vw, 1.08rem);
+        line-height: 1.8;
       }
     }
 
